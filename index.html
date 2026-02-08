@@ -1,0 +1,4168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja" lang="ja">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Content-Style-Type" content="text/css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<link rel="stylesheet" type="text/css" href="ystudy.css" />
+<script type="text/javascript" src="jquery-1.7.2.min.js"></script>
+<script type="text/javascript" src="ystudy.js"></script>
+<title>DX検定 模擬問題集</title>
+<meta name="description" content="DX検定 模擬問題集" />
+<style type="text/css">
+/* Mobile-friendly UI additions */
+:root{
+  --maxw: 980px;
+  --radius: 14px;
+  --pad: 14px;
+}
+html, body{
+  margin:0;
+  padding:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: #fff;
+}
+body{
+  line-height:1.6;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+h1{
+  font-size: 1.35rem;
+  margin: 0;
+  padding: 14px 16px;
+}
+.app{
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 12px 80px;
+}
+.topbar{
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid #e7e7e7;
+}
+.topbar-inner{
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding: 10px 12px;
+  flex-wrap: wrap;
+}
+.topbar a{
+  text-decoration:none;
+}
+.chip, .btn, select{
+  font-size: 1rem;
+  border: 1px solid #d8d8d8;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background:#fff;
+}
+.btn{
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active{ transform: translateY(1px); }
+select{ max-width: 100%; }
+.progress{
+  font-size: .95rem;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid #e2e2e2;
+  background: #fafafa;
+}
+ol{ padding-left: 1.2em; }
+.chapter{
+  margin: 14px 0;
+  border: 1px solid #ececec;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+.chapter > h2{
+  margin: 0;
+  padding: 14px 14px;
+  font-size: 1.1rem;
+  background: #fafafa;
+  border-bottom: 1px solid #ececec;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chapter.collapsed > div{ display:none; }
+.qcard{
+  margin: 12px;
+  border: 1px solid #ececec;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background:#fff;
+}
+p.q{
+  margin: 0;
+  padding: 14px;
+  font-size: 1.05rem;
+  background: #fff;
+}
+ol.sa{
+  list-style: none;
+  padding: 0 12px 14px;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+ol.sa > li{
+  border: 1px solid #e2e2e2;
+  border-radius: 14px;
+  padding: 12px 12px;
+  background: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 44px; /* iOS recommended tap size */
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+ol.sa > li::before{
+  content: attr(data-label);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid #d8d8d8;
+  flex: 0 0 auto;
+  font-size: .95rem;
+  background:#fafafa;
+}
+.hint{
+  margin: 0 12px 14px;
+  font-size: .92rem;
+  color: #555;
+}
+p.e{
+  margin: 0;
+  padding: 10px 14px 14px;
+  font-size: .9rem;
+  color: #666;
+}
+/* Don’t reveal correct answer before selection */
+ol.sa > li.c{ font-weight: normal; }
+/* Feedback states */
+.answered ol.sa > li{ opacity: .75; }
+.answered ol.sa > li.selected{ opacity: 1; }
+.answered ol.sa > li.selected.correct{
+  border-color: #6abf69;
+  background: #f1fbf1;
+}
+.answered ol.sa > li.selected.wrong{
+  border-color: #d06b6b;
+  background: #fff5f5;
+}
+.answered ol.sa > li.c{
+  border-color: #6abf69;
+  background: #f1fbf1;
+  opacity: 1;
+}
+
+/* Tighten for small screens */
+@media (max-width: 640px){
+  h1{ font-size: 1.2rem; padding: 12px 12px; }
+  .topbar-inner{ gap: 8px; }
+  .chip, .btn, select{ padding: 10px 12px; }
+  p.q{ font-size: 1.02rem; }
+  .app{ padding-bottom: 110px; }
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce){
+  *{ scroll-behavior: auto !important; }
+  .btn:active{ transform:none; }
+}
+</style>
+
+<script type="text/javascript">
+// Mobile-friendly UI additions (no external deps)
+(function(){
+  function qs(sel, root){ return (root||document).querySelector(sel); }
+  function qsa(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+
+  function buildTopbar(){
+    var body = document.body;
+    var h1 = qs('h1');
+    if(!h1) return;
+
+    // Wrap existing content into .app
+    var app = document.createElement('div');
+    app.className = 'app';
+    // Move all nodes except the inserted topbar and keep h1 first in app
+    var nodes = [];
+    for(var i=0;i<body.childNodes.length;i++){ nodes.push(body.childNodes[i]); }
+    body.innerHTML = '';
+
+    var topbar = document.createElement('div');
+    topbar.className = 'topbar';
+    var inner = document.createElement('div');
+    inner.className = 'topbar-inner';
+
+    var homeLink = document.createElement('a');
+    homeLink.className = 'chip';
+    homeLink.href = './';
+    homeLink.appendChild(document.createTextNode('HOME'));
+
+    var chapterSel = document.createElement('select');
+    chapterSel.setAttribute('aria-label','章を選択');
+    chapterSel.className = 'chip';
+
+    var prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'btn';
+    prevBtn.appendChild(document.createTextNode('前へ'));
+
+    var nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'btn';
+    nextBtn.appendChild(document.createTextNode('次へ'));
+
+    var prog = document.createElement('span');
+    prog.className = 'progress';
+    prog.id = 'progress';
+
+    inner.appendChild(homeLink);
+    inner.appendChild(chapterSel);
+    inner.appendChild(prevBtn);
+    inner.appendChild(nextBtn);
+    inner.appendChild(prog);
+    topbar.appendChild(inner);
+
+    body.appendChild(topbar);
+
+    // Put original nodes into app
+    nodes.forEach(function(n){ app.appendChild(n); });
+    body.appendChild(app);
+
+    // Populate chapter selector
+    var chapters = qsa('body .app > ol > li > h2');
+    chapters.forEach(function(h2, idx){
+      var opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = h2.textContent.replace(/^\s+/,'').replace(/\s+$/,'');
+      chapterSel.appendChild(opt);
+    });
+
+    chapterSel.addEventListener('change', function(){
+      var i = parseInt(chapterSel.value,10);
+      if(isNaN(i)) return;
+      var target = chapters[i];
+      if(target){
+        target.scrollIntoView({behavior:'smooth', block:'start'});
+        // auto expand
+        var chap = target.parentNode;
+        chap.classList.remove('collapsed');
+      }
+    });
+
+    function getAllQCards(){
+      return qsa('.qcard');
+    }
+
+    function getCurrentCardIndex(){
+      var cards = getAllQCards();
+      if(!cards.length) return -1;
+      var y = window.scrollY || window.pageYOffset || 0;
+      var best = 0;
+      for(var i=0;i<cards.length;i++){
+        var rect = cards[i].getBoundingClientRect();
+        var top = rect.top + y;
+        if(top - 120 <= y) best = i;
+      }
+      return best;
+    }
+
+    function scrollToCard(i){
+      var cards = getAllQCards();
+      if(i < 0) i = 0;
+      if(i >= cards.length) i = cards.length - 1;
+      var el = cards[i];
+      if(el){
+        el.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    }
+
+    prevBtn.addEventListener('click', function(){
+      var i = getCurrentCardIndex();
+      if(i <= 0) scrollToCard(0);
+      else scrollToCard(i-1);
+    });
+    nextBtn.addEventListener('click', function(){
+      var i = getCurrentCardIndex();
+      scrollToCard(i+1);
+    });
+
+    window.addEventListener('scroll', function(){
+      updateProgress();
+    }, {passive:true});
+
+    function updateProgress(){
+      var total = getAllQCards().length;
+      var answered = qsa('.qcard.answered').length;
+      prog.textContent = '進捗 ' + answered + ' / ' + total;
+    }
+    updateProgress();
+  }
+
+  function enhanceStructure(){
+    // Convert chapters and questions into cards
+    var chapterLis = qsa('body > ol > li');
+    chapterLis.forEach(function(li){
+      li.classList.add('chapter');
+      var h2 = qs('h2', li);
+      var div = qs('div', li);
+      if(h2 && div){
+        h2.addEventListener('click', function(){
+          li.classList.toggle('collapsed');
+        });
+        // wrap each question (li) into qcard
+        var qLis = qsa('div > ol > li', li);
+        qLis.forEach(function(qli){
+          qli.classList.add('qcard');
+          // label options A/B/C/D...
+          var opts = qsa('ol.sa > li', qli);
+          var labels = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+          opts.forEach(function(opt, i){
+            opt.setAttribute('data-label', labels.charAt(i) || String(i+1));
+            opt.setAttribute('role','button');
+            opt.setAttribute('tabindex','0');
+          });
+
+          // add hint
+          var hint = document.createElement('p');
+          hint.className = 'hint';
+          hint.textContent = '選択肢をタップして回答（正解が表示されます）';
+          var sa = qs('ol.sa', qli);
+          if(sa) qli.insertBefore(hint, sa.nextSibling);
+
+          // answer behavior
+          function pick(opt){
+            if(qli.classList.contains('answered')) return;
+            var isCorrect = opt.classList.contains('c');
+            qli.classList.add('answered');
+            opt.classList.add('selected');
+            opt.classList.add(isCorrect ? 'correct' : 'wrong');
+
+            // If wrong, also highlight correct choice
+            if(!isCorrect){
+              var correct = qs('ol.sa > li.c', qli);
+              if(correct) correct.classList.add('correct');
+            }
+
+            // update topbar progress if exists
+            var prog = document.getElementById('progress');
+            if(prog){
+              var total = qsa('.qcard').length;
+              var answered = qsa('.qcard.answered').length;
+              prog.textContent = '進捗 ' + answered + ' / ' + total;
+            }
+
+            // Scroll gently to the next question
+            window.setTimeout(function(){
+              var next = qli.nextElementSibling;
+              if(!next){
+                // next chapter
+                var chap = qli.closest('.chapter');
+                if(chap){
+                  var nextChap = chap.nextElementSibling;
+                  if(nextChap){
+                    nextChap.classList.remove('collapsed');
+                    next = qs('.qcard', nextChap);
+                  }
+                }
+              }
+              if(next && next.scrollIntoView){
+                next.scrollIntoView({behavior:'smooth', block:'start'});
+              }
+            }, 250);
+          }
+
+          opts.forEach(function(opt){
+            opt.addEventListener('click', function(){ pick(opt); });
+            opt.addEventListener('keydown', function(e){
+              var k = e.key || e.keyCode;
+              if(k === 'Enter' || k === ' ' || k === 13 || k === 32){
+                e.preventDefault();
+                pick(opt);
+              }
+            });
+          });
+        });
+      }
+    });
+  }
+
+  function onReady(fn){
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', fn);
+    }else{
+      fn();
+    }
+  }
+
+  onReady(function(){
+    enhanceStructure();
+    buildTopbar();
+  });
+})();
+</script>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111827">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DX検定 模擬問題">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<h1>DX検定 模擬問題集</h1>
+<p><a href="./">HOME</a></p>
+<ol>
+	<li><h2>1.次世代ビジネストレンド</h2>
+	<div>
+	<ol>
+		<li><p class="q">抗体治療の記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>抗体治療は、ウイルスの直接的な増殖を抑えるために細胞内で働く薬剤です</li>
+				<li class="c">抗体治療は、特定の抗原に結合することで免疫反応を強化し、病気の原因を取り除く医療手法です</li>
+				<li>抗体治療は、細胞分裂を止めることにより腫瘍の成長を阻害する治療法です</li>
+				<li>抗体治療は、血液を通じて体内に栄養素を運ぶための補完的な治療法です</li>
+			</ol>
+			<p class="e">1章 問題1</p>
+		</li>
+		<li><p class="q">デジタルゲームによる競技を通じて、競争や娯楽を楽しむスポーツとして世界的に注目を集めており、アジア競技大会2022（杭州）では正式種目として採用された、コンピューターゲームやビデオゲームを使用した競技の名称として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>バーチャルスポーツ</li>
+				<li class="c">eスポーツ</li>
+				<li>オンラインゲーム</li>
+				<li>デジタルスポーツ</li>
+			</ol>
+			<p class="e">1章 問題2</p>
+		</li>
+		<li><p class="q">eスポーツに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">eスポーツは、ビデオゲームを使った競技で、プロの選手やアマチュア選手がチームまたは個人で競い合うイベントやリーグを指します</li>
+				<li>eスポーツは、主にプロのチェス大会のことを指し、ビデオゲームは含まれません</li>
+				<li>eスポーツは、ビデオゲームに関連する映画やテレビ番組のジャンルを指します</li>
+				<li>eスポーツは、物理的なスポーツイベントにおける電子機器の使用を指します</li>
+			</ol>
+			<p class="e">1章 問題3</p>
+		</li>
+		<li><p class="q">iPS細胞についての説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">iPS細胞は、体細胞から誘導された多能性幹細胞であり、様々な種類の体細胞に分化する能力を持っています</li>
+				<li>iPS細胞は、自然発生的に体内で形成される幹細胞であり、再生医療に利用することはできません</li>
+				<li>iPS細胞は、特定の臓器の細胞にのみ分化可能な幹細胞であり、その使用は制限されています</li>
+				<li>iPS細胞は、細胞の初期化を行わない状態で、直接使用される特異な細胞です</li>
+			</ol>
+			<p class="e">1章 問題4</p>
+		</li>
+		<li><p class="q">温室効果ガスの排出量から、森林などによる吸収量を差し引いて実質的な排出量をゼロにすることを意味する言葉として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">カーボンニュートラル</li>
+				<li>カーボンオフセット</li>
+				<li>グリーンエネルギー</li>
+				<li>ゼロエミッション</li>
+			</ol>
+			<p class="e">1章 問題5</p>
+		</li>
+		<li><p class="q">トヨタ自動車が静岡県裾野市で進めている実験都市プロジェクトで、自動運転、パーソナルモビリティ、ロボット、AI、スマートホームなどの最新技術を実際の生活環境で実証・開発する未来都市として計画されている取り組みについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Smart City</li>
+				<li class="c">Woven City</li>
+				<li>Future City</li>
+				<li>Connected City</li>
+			</ol>
+			<p class="e">1章 問題6</p>
+		</li>
+		<li><p class="q">グリーン水素の説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>グリーン水素は、天然ガスを原料として製造され、CO2を排出せずに生成される水素である</li>
+				<li class="c">グリーン水素は、再生可能エネルギーから電力を得て水の電気分解によって製造され、CO2を排出しない持続可能な水素である</li>
+				<li>グリーン水素は、原子力発電を利用して製造され、CO2排出を削減する高効率な水素として知られている</li>
+				<li>グリーン水素は、化石燃料を使用して製造されるが、製造工程で発生するCO2をすべて回収しているため、環境に優しいとされる</li>
+			</ol>
+			<p class="e">1章 問題7</p>
+		</li>
+		<li><p class="q">環境問題の中でも深刻な課題として注目されており、5mm以下の微細なプラスチック粒子のことを指す言葉として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ナノマテリアル</li>
+				<li class="c">マイクロプラスチック</li>
+				<li>マイクロファイバー</li>
+				<li>マイクロビーズ</li>
+			</ol>
+			<p class="e">1章 問題8</p>
+		</li>
+		<li><p class="q">以下の選択肢の中で、MaaS（Mobility as a Service）の特徴として最も適切な選択肢を選べ。 MaaSは、異なる交通手段を統合し、利用者がスマートフォンアプリなどを通じて一括して計画・予約・決済を行えるサービスを指す。これにより、利便性の向上と交通手段の効率的な利用が期待されている。</p>
+			<ol class="sa">
+				<li>燃料効率の向上を目指す車両技術</li>
+				<li class="c">複数の交通手段を統合したサービス</li>
+				<li>自動運転車の開発技術</li>
+				<li>新しい航空機のデザイン</li>
+			</ol>
+			<p class="e">1章 問題9</p>
+		</li>
+		<li><p class="q">都市の抱える様々な課題に対して、IoT、AI、ビッグデータなどの先端技術を活用し、社会インフラの効率化や市民サービスの向上を図り、持続可能な都市づくりを目指す次世代都市の概念として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>デジタルトランスフォーメーション</li>
+				<li>スマートファクトリー</li>
+				<li class="c">スマートシティ</li>
+				<li>インテリジェントビル</li>
+			</ol>
+			<p class="e">1章 問題10</p>
+		</li>
+		<li><p class="q">企業のデジタルトランスフォーメーション（DX）を推進する上で重要な役職として、デジタル戦略の立案や実行を統括する最高責任者の役職名として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">CDO（最高デジタル責任者）</li>
+				<li>CIO（最高情報責任者）</li>
+				<li>CTO（最高技術責任者）</li>
+				<li>CFO（最高財務責任者）</li>
+			</ol>
+			<p class="e">1章 問題11</p>
+		</li>
+		<li><p class="q">MaaS（Mobility as a Service）の説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>MaaSは、公共交通機関のみを対象としたサービスで、旅行者が一つのアプリケーションで計画や支払いを完了できるものです</li>
+				<li>MaaSは、自転車や徒歩を含む個人所有の移動手段を最適化するシステムであり、公共交通との接続は考慮しないものです</li>
+				<li class="c">MaaSは、異なる交通手段を統合するサービスであり、利用者が一つのプラットフォームで計画、予約、支払いをシームレスに行えるものです</li>
+				<li>MaaSは、特定の地域に限定された交通サービスであり、交通手段の組み合わせには対応していないものです</li>
+			</ol>
+			<p class="e">1章 問題12</p>
+		</li>
+		<li><p class="q">スマートグリッドに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">スマートグリッドは、通信技術を活用して電力の供給と需要を効率的に管理する次世代の電力網である</li>
+				<li>スマートグリッドは、主に大規模な発電設備でのみ利用される技術で、一般家庭では使われない</li>
+				<li>スマートグリッドは、電力の供給を完全に自動化することを目的とした新しい発電技術である</li>
+				<li>スマートグリッドは、電力の需要を削減するために使用される一種のエネルギー削減技術である</li>
+			</ol>
+			<p class="e">1章 問題13</p>
+		</li>
+		<li><p class="q">生命の設計図であるDNAを切断し、望みの遺伝子を組み込んだり、特定の遺伝子の機能を失わせたりすることのできる革新的なゲノム編集技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>コンシューマゲノミクス</li>
+				<li class="c">CRISPR/Cas9（クリスパーキャスナイン）</li>
+				<li>RNAスプライシング</li>
+				<li>PCR法</li>
+			</ol>
+			<p class="e">1章 問題14</p>
+		</li>
+		<li><p class="q">スマートシティの定義として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>スマートシティは、情報技術を活用せずに、従来の都市計画手法によって都市機能を向上させる都市です</li>
+				<li>スマートシティは、人工的に建設された都市であり、主に観光を目的として設計されています</li>
+				<li class="c">スマートシティは、情報通信技術（ICT）を利用して、都市の資源を効率的に管理し、住民の生活の質を向上させる都市です</li>
+				<li>スマートシティは、緑化を重点に置いた都市であり、環境保護のみを目的とした都市です</li>
+			</ol>
+			<p class="e">1章 問題15</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			【A】とは、細胞や組織を用いて欠損または機能が低下した組織や臓器を修復、再生、または置換することを目指す医療技術であり、再生能力を高めることで患者の機能回復を図る取り組みである。</p>
+			<ol class="sa">
+				<li>放射線治療</li>
+				<li>化学療法</li>
+				<li>遺伝子治療</li>
+				<li class="c">再生医療</li>
+			</ol>
+			<p class="e">1章 問題16</p>
+		</li>
+		<li><p class="q">デジタル社会において強大な影響力を持つ米国の大手IT企業群を指す言葉として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>MINT</li>
+				<li>VISTA</li>
+				<li>FAANG</li>
+				<li class="c">GAFA</li>
+			</ol>
+			<p class="e">1章 問題17</p>
+		</li>
+		<li><p class="q">以下の文章を読んで、マイクロプラスチックに関して最も適切な選択肢を選べ。<br>
+			マイクロプラスチックは、【A】として環境中に広がり、生態系や人間への影響が懸念されている。</p>
+			<ol class="sa">
+				<li>生分解性プラスチック</li>
+				<li class="c">微細なプラスチック粒子</li>
+				<li>自然に還るプラスチック</li>
+				<li>リサイクルしやすいプラスチック</li>
+			</ol>
+			<p class="e">1章 問題18</p>
+		</li>
+		<li><p class="q">カーボンニュートラルの目標達成に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>カーボンニュートラルは、全ての二酸化炭素排出をゼロにすることを指し、実質排出を考慮しない</li>
+				<li>カーボンニュートラルでは、化石燃料の使用を完全に禁止することが必須である</li>
+				<li class="c">カーボンニュートラルは、排出された二酸化炭素の量と、吸収または削減される二酸化炭素の量が均衡することを目指す</li>
+				<li>カーボンニュートラルを実現するためには個人の努力だけが重要で、政府や企業の取り組みは不要である</li>
+			</ol>
+			<p class="e">1章 問題19</p>
+		</li>
+		<li><p class="q">ビットコインとは何の一種で、どのような特徴を持つ技術でしょうか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>中央銀行によって発行されるデジタル通貨</li>
+				<li>企業が特定の商品やサービスに利用するポイント制度</li>
+				<li>商品の購入時に獲得できる電子マネーのボーナス</li>
+				<li class="c">ネットワークによって取引が管理される仮想通貨</li>
+			</ol>
+			<p class="e">1章 問題20</p>
+		</li>
+		<li><p class="q">ゲノム編集について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ゲノム編集は、特定のDNA配列を正確に修正、削除、または追加する技術を指し、CRISPR-Cas9がよく知られています</li>
+				<li>ゲノム編集は、生物のタンパク質を合成する技術であり、主に医薬品開発に限定されて利用されます</li>
+				<li>ゲノム編集は、RNAを合成するプロセスであり、遺伝情報の転写を促進する技術です</li>
+				<li>ゲノム編集は、特定の細胞を選択して増殖させる操作であり、植物の品種改良でのみ使用されます</li>
+			</ol>
+			<p class="e">1章 問題21</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			セルロースナノファイバー（CNF）は、【A】をナノサイズにまで微細化した繊維状の素材であり、軽量で強度が高く、環境に優しい特性を持っている。そのため、次世代の材料として多くの産業での活用が期待されている。</p>
+			<ol class="sa">
+				<li class="c">木材</li>
+				<li>金属</li>
+				<li>プラスチック</li>
+				<li>ガラス</li>
+			</ol>
+			<p class="e">1章 問題22</p>
+		</li>
+		<li><p class="q">人工光合成に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>人工光合成は、太陽光を利用して水を酸素と水素に分解する技術であり、主に食料生産のために開発されています</li>
+				<li>人工光合成は、太陽光を利用して有機物を合成し電気エネルギーを生成する技術であり、再生可能エネルギーとして利用されます</li>
+				<li class="c">人工光合成は、太陽光を利用して二酸化炭素と水から有機物と酸素を生成する技術であり、持続可能なエネルギー生産を目指しています</li>
+				<li>人工光合成は、太陽光のエネルギーを蓄積し、直接電力として使用することを目的とした技術です</li>
+			</ol>
+			<p class="e">1章 問題23</p>
+		</li>
+		<li><p class="q">iPS細胞について、最も適切な選択肢を選べ。<br>
+			iPS細胞は、特定の体細胞に遺伝子を導入することにより、【A】することができる技術である。この技術は再生医療や創薬研究において重要な役割を果たしている。</p>
+			<ol class="sa">
+				<li>免疫抑制を高める</li>
+				<li>既存のDNA配列を削除する</li>
+				<li class="c">多能性を持たせる</li>
+				<li>細胞の老化を促進する</li>
+			</ol>
+			<p class="e">1章 問題24</p>
+		</li>
+		<li><p class="q">ビットコインに関して、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ビットコインは、中央銀行によって発行されるデジタル通貨であり、価格が固定されています</li>
+				<li>ビットコインは、すべての取引が非公開で行われ、取引の記録が残らない通貨です</li>
+				<li class="c">ビットコインは、ブロックチェーン技術を基にした分散型の仮想通貨であり、中央管理者が存在しません</li>
+				<li>ビットコインは、特定の国の通貨にペッグされ、その国の経済状況に依存します</li>
+			</ol>
+			<p class="e">1章 問題25</p>
+		</li>
+		<li><p class="q">次の技術の中で、炭素原子が六角形の格子状に結びついた新素材で、軽量かつ強靭な特性を持ち、次世代の電子機器やエネルギー分野での応用が期待されるものを選べ。</p>
+			<ol class="sa">
+				<li class="c">ナノカーボン</li>
+				<li>ポリウレタン</li>
+				<li>ガラスファイバー</li>
+				<li>トタン</li>
+			</ol>
+			<p class="e">1章 問題26</p>
+		</li>
+		<li><p class="q">ゲノム編集技術は、特定の遺伝子を狙って変異させることができる技術として注目されている。この技術の代表的な手法として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>PCR法</li>
+				<li class="c">CRISPR-Cas9</li>
+				<li>Sanger法</li>
+				<li>ゲル電気泳動</li>
+			</ol>
+			<p class="e">1章 問題27</p>
+		</li>
+		<li><p class="q">次世代の太陽電池として注目されている技術で、従来のシリコン太陽電池に比べて製造コストが低く、軽量で柔軟性があり、さらに理論変換効率が高いという特徴を持つものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>色素増感型太陽電池</li>
+				<li>有機薄膜太陽電池</li>
+				<li>アモルファスシリコン太陽電池</li>
+				<li class="c">ペロブスカイト太陽電池</li>
+			</ol>
+			<p class="e">1章 問題28</p>
+		</li>
+		<li><p class="q">ナノカーボンの特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ナノカーボンは非常に軽量であり、絶縁性が高い</li>
+				<li>ナノカーボンは重く、耐熱性が低い</li>
+				<li class="c">ナノカーボンは非常に軽量であり、強度と耐久性が高い</li>
+				<li>ナノカーボンは重く、電気抵抗が高い</li>
+			</ol>
+			<p class="e">1章 問題29</p>
+		</li>
+		<li><p class="q">キャッシュレス決済の特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>キャッシュレス決済は、現金が全く不要になる電子商取引のためだけに開発された技術である</li>
+				<li>キャッシュレス決済では、すべての取引が銀行を通じて行われるため、即時に資金の移動が可能である</li>
+				<li class="c">キャッシュレス決済は、現金を使用せずに取引を完了することができる仕組みで、クレジットカードや電子マネー、QRコード決済など様々な方法が存在する</li>
+				<li>キャッシュレス決済は、現金を使用した際の手数料が大幅に削減されるためにのみ使用される</li>
+			</ol>
+			<p class="e">1章 問題30</p>
+		</li>
+		<li><p class="q">Woven Cityについて説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Woven Cityは、トヨタがアメリカに設立した、最先端のIT技術を駆使した都市です</li>
+				<li>Woven Cityは、トヨタが東京都内に開発中の、電動車専用の都市です</li>
+				<li class="c">Woven Cityは、トヨタが静岡県裾野市に建設中の、未来型の実験都市です</li>
+				<li>Woven Cityは、トヨタが車両生産を行うために設立した工場都市です</li>
+			</ol>
+			<p class="e">1章 問題31</p>
+		</li>
+		<li><p class="q">金融（Finance）と技術（Technology）を組み合わせた造語で、ICTを活用した革新的な金融サービスのことを指す言葉として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>デジタルトランスフォーメーション</li>
+				<li>キャッシュレス決済</li>
+				<li class="c">フィンテック</li>
+				<li>オープンバンキング</li>
+			</ol>
+			<p class="e">1章 問題32</p>
+		</li>
+		<li><p class="q">次世代のクリーンエネルギーとして注目されており、燃焼時にCO2を排出せず、水素キャリアとしても期待されている燃料で、常温・常圧で液化しやすく、既存の港湾施設や船舶での輸送が可能な特徴を持つものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">アンモニア燃料</li>
+				<li>メタノール</li>
+				<li>水素燃料</li>
+				<li>バイオマス燃料</li>
+			</ol>
+			<p class="e">1章 問題33</p>
+		</li>
+		<li><p class="q">個人や組織が持つ資産やスキル、時間などの遊休資産を、インターネットを介して他者と共有・交換することで、効率的な資源活用を実現するビジネスモデルとして注目されているものについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>プラットフォーム・エコノミー</li>
+				<li>サブスクリプション</li>
+				<li class="c">シェアリング・コモンズ</li>
+				<li>クラウドソーシング</li>
+			</ol>
+			<p class="e">1章 問題34</p>
+		</li>
+		<li><p class="q">SDGs（持続可能な開発目標）について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>SDGsは、2030年までに世界での貧困を半減することを目的とした5つの目標で構成されています</li>
+				<li>SDGsは、国連が定めた、人権問題に限定した21の目標で構成されています</li>
+				<li>SDGsは、持続可能な都市とコミュニティ形成に限定した15の目標で構成されています</li>
+				<li class="c">SDGsは、2030年までに達成を目指す17のグローバルな目標で、貧困、気候変動、教育など広範囲にわたる課題を含んでいます</li>
+			</ol>
+			<p class="e">1章 問題35</p>
+		</li>
+		<li><p class="q">環境問題への対応や脱炭素社会の実現に向けて、デジタル技術を活用しながら社会システムや産業構造を変革していく取り組みとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>カーボンニュートラル</li>
+				<li class="c">GX(グリーントランスフォーメーション)</li>
+				<li>SDGs</li>
+				<li>ESG投資</li>
+			</ol>
+			<p class="e">1章 問題36</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>2.戦略・理論(経営革新としてのIT)</h2>
+	<div>
+	<ol>
+		<li><p class="q">MOOCの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">MOOCは、大規模なオンラインコースを提供するプラットフォームであり、無料または低コストで学べることが特徴です</li>
+				<li>MOOCは、主に企業内研修を目的としたオンラインコースであり、受講者は特定の企業に限定されます</li>
+				<li>MOOCは、対面授業をオンラインで録画して提供するサービスで、個別のフィードバックは提供されません</li>
+				<li>MOOCは、教材を一度にまとめて提供し、受講者が独自に進めることが求められるプログラムです</li>
+			</ol>
+			<p class="e">2章 問題1</p>
+		</li>
+		<li><p class="q">スタートアップの買収に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>スタートアップの買収は、常に大企業によって行われ、スタートアップの技術やサービスを独占することを目的としています</li>
+				<li>スタートアップの買収は、多くの場合、スタートアップの市場のシェアを奪うために行われます</li>
+				<li>スタートアップの買収は、スタートアップが必ずしも利益を上げていない場合には行われない</li>
+				<li class="c">スタートアップの買収は、しばしば大企業が新しい技術や人材を迅速に取り込む手段として利用されます</li>
+			</ol>
+			<p class="e">2章 問題2</p>
+		</li>
+		<li><p class="q">UI/UX（User Interface/User Experience）の説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">UI/UXは、ユーザーと製品とのインタラクションを最適化し、全体的なユーザー体験を向上させることを目的としています</li>
+				<li>UI/UXは、主にソフトウェアのバックエンドシステムの設計に焦点を当てています</li>
+				<li>UI/UXは、製品のハードウェアデザインとその製造方法に特化した分野です</li>
+				<li>UI/UXは、ユーザーインターフェースの色とフォントのみに関するデザインを意味します</li>
+			</ol>
+			<p class="e">2章 問題3</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			UI/UX（User Interface/User Experience）は、【A】を重視する設計の考え方で、製品やサービスを使用する際のユーザーの満足度を高めることを目的としている。直感的な操作性や視覚的なデザインが求められる領域である。</p>
+			<ol class="sa">
+				<li>データ分析</li>
+				<li>プロジェクト管理</li>
+				<li class="c">ユーザーの体験向上</li>
+				<li>ネットワークセキュリティ</li>
+			</ol>
+			<p class="e">2章 問題4</p>
+		</li>
+		<li><p class="q">デジタル技術の進展により、様々なデータを収集・分析し、社会課題の解決や新たな価値創造に活用する社会への転換が進んでいる。実社会から得られる膨大なデータを活用し、AIやビッグデータ解析により新たな知見を導き出し、よりよい社会の実現を目指す社会形態を表す最も適切な用語を選べ。</p>
+			<ol class="sa">
+				<li>スマート社会</li>
+				<li>デジタルトランスフォーメーション</li>
+				<li class="c">データ駆動型社会</li>
+				<li>Society 5.0</li>
+			</ol>
+			<p class="e">2章 問題5</p>
+		</li>
+		<li><p class="q">シェアリングエコノミーに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>シェアリングエコノミーは、企業が大量生産した製品を低価格で販売するビジネスモデルである</li>
+				<li class="c">シェアリングエコノミーは、デジタル技術を使って所有している資産やサービスを他者と共有する経済の形態である</li>
+				<li>シェアリングエコノミーは、個人が仲介業者を介さずに直接取引を行う仕組みだけを指す</li>
+				<li>シェアリングエコノミーは、企業間の取引を促進するための法人専用の経済モデルである</li>
+			</ol>
+			<p class="e">2章 問題6</p>
+		</li>
+		<li><p class="q">ティール(Teal)組織の特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ティール組織は、中央集権的な管理構造を維持しながら、効率的な意思決定を行うことを重視します</li>
+				<li>ティール組織は、従来の階層構造を強化し、トップダウンの指示系統を最適化します</li>
+				<li class="c">ティール組織は、自主経営と全体性を重要視し、組織の進化的な目的を共有する</li>
+				<li>ティール組織は、個人の役割を固定し、業務の標準化に注力します</li>
+			</ol>
+			<p class="e">2章 問題7</p>
+		</li>
+		<li><p class="q">分散型台帳技術の一つで、取引記録などのデータをブロック単位で保存し、それらを暗号技術で連結することで、改ざんを防ぎ、透明性と信頼性の高いシステムを実現する技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>スマートコントラクト</li>
+				<li class="c">ブロックチェーン</li>
+				<li>ハッシュ関数</li>
+				<li>分散型データベース</li>
+			</ol>
+			<p class="e">2章 問題8</p>
+		</li>
+		<li><p class="q">ジョブ型雇用について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ジョブ型雇用は、企業が従業員を特定のジョブに固定せず、さまざまな業務を横断的に担当させる雇用形態です</li>
+				<li class="c">ジョブ型雇用は、企業が従業員を特定の役割に基づいて採用し、業務内容が明確に定義されている雇用形態です</li>
+				<li>ジョブ型雇用は、従業員が職場に来なくても、リモートで働くことを許可する雇用形態です</li>
+				<li>ジョブ型雇用は、企業内での役職に基づいて昇進し、長期間にわたって従業員を育成する日本特有の雇用形態です</li>
+			</ol>
+			<p class="e">2章 問題9</p>
+		</li>
+		<li><p class="q">OMO（Online Merges with Offline）の概念に最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">OMOは、オンラインとオフラインの体験を融合させ、消費者がオンラインとオフラインの両方のチャネルをシームレスに利用できるようにする概念です</li>
+				<li>OMOは、オンライン限定の販売戦略を表す概念で、オフラインの活動は含まれません</li>
+				<li>OMOは、オフラインでの買い物体験を重視し、オンラインの利用を限定する概念です</li>
+				<li>OMOは、オフラインのみにフォーカスしたマーケティング手法で、オンライン活動は一切行わないことを示します</li>
+			</ol>
+			<p class="e">2章 問題10</p>
+		</li>
+		<li><p class="q">デジタル技術の進歩を示す重要な法則の一つとして知られており、「半導体の集積密度は18～24ヶ月ごとに2倍になる」という経験則を示したものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>メトカーフの法則</li>
+				<li>アムダールの法則</li>
+				<li>グスタフソンの法則</li>
+				<li class="c">ムーアの法則</li>
+			</ol>
+			<p class="e">2章 問題11</p>
+		</li>
+		<li><p class="q">リーンスタートアップに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">リーンスタートアップは、仮説を迅速に検証し、フィードバックを基に素早くプロダクトやサービスを改善していく手法である</li>
+				<li>リーンスタートアップは、最初から完璧な製品を作り上げたうえで市場に投入する手法である</li>
+				<li>リーンスタートアップは、短期間で最大の利益を追求するための財務戦略である</li>
+				<li>リーンスタートアップは、大企業が市場を独占するために採用する手法である</li>
+			</ol>
+			<p class="e">2章 問題12</p>
+		</li>
+		<li><p class="q">デジタルツインの説明として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>デジタルツインは、デジタル化された画像や音声データを扱うための技術である</li>
+				<li>デジタルツインは、仮想現実を体験するための装置やシステムを指す</li>
+				<li class="c">デジタルツインは、実世界の物理的なオブジェクトやシステムを仮想的に複製したモデルである</li>
+				<li>デジタルツインは、デジタルコンテンツの著作権を管理するためのシステムである</li>
+			</ol>
+			<p class="e">2章 問題13</p>
+		</li>
+		<li><p class="q">Society5.0の概念に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Society5.0は、工業化社会を目指す新しい社会のビジョンであり、物理的な生産活動の効率化を重視しています</li>
+				<li class="c">Society5.0は、サイバー空間とフィジカル空間が高度に統合された超スマート社会の構築を目指すビジョンです</li>
+				<li>Society5.0は、情報社会においてインターネットの普及と活用を推進することを目的としています</li>
+				<li>Society5.0は、農耕社会から狩猟採集社会への移行を促進する新しい社会システムです</li>
+			</ol>
+			<p class="e">2章 問題14</p>
+		</li>
+		<li><p class="q">デジタル技術を活用してオンラインとオフラインの融合を図り、シームレスな顧客体験を実現する戦略について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>O2O (Online to Offline)</li>
+				<li>D2C (Direct to Consumer)</li>
+				<li class="c">OMO (Online Merges with Offline)</li>
+				<li>CRM (Customer Relationship Management)</li>
+			</ol>
+			<p class="e">2章 問題15</p>
+		</li>
+		<li><p class="q">AI社会原則についての記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AI社会原則は、AI技術の開発と利用において、人間の労働を完全に置き換えることを目指しています</li>
+				<li class="c">AI社会原則は、AI技術の開発と利用において、人間中心のデザインを重視し、倫理的な配慮を含む多様性と公正性を守ることを目指しています</li>
+				<li>AI社会原則は、AI技術の開発と利用において、完全に自動化された社会を実現するためのガイドラインです</li>
+				<li>AI社会原則は、AI技術の開発と利用において、データの収集を無制限に行うことを推奨しています</li>
+			</ol>
+			<p class="e">2章 問題16</p>
+		</li>
+		<li><p class="q">ネットワーク上のユーザー数と、そのネットワークの価値の関係性について説明した法則がある。この法則では、ネットワークの価値はユーザー数の二乗に比例して増加するとされている。この法則として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ムーアの法則</li>
+				<li>パレートの法則</li>
+				<li>アメダールの法則</li>
+				<li class="c">メトカーフの法則</li>
+			</ol>
+			<p class="e">2章 問題17</p>
+		</li>
+		<li><p class="q">ビジネスにおいて、固定観念にとらわれない発想や創造性を活かし、新しい価値を生み出すための思考法として注目されている。論理的思考とは異なり、感性や直感を重視し、多様な視点から物事を捉え、既存の枠組みにとらわれない解決策を見出すアプローチ方法として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>デザイン思考</li>
+				<li>システム思考</li>
+				<li class="c">アート思考</li>
+				<li>ロジカル思考</li>
+			</ol>
+			<p class="e">2章 問題18</p>
+		</li>
+		<li><p class="q">商品やサービスを一定期間利用できる権利に対して定額料金を支払う課金形態のことを指し、近年、音楽配信サービスやソフトウェア利用など、様々な分野で普及が進んでいるビジネスモデルとして最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>フリーミアム</li>
+				<li class="c">サブスクリプション</li>
+				<li>シェアリング</li>
+				<li>ペイパービュー</li>
+			</ol>
+			<p class="e">2章 問題19</p>
+		</li>
+		<li><p class="q">次の記述の中で、モノのサービス化の説明として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>モノのサービス化とは、物理的な製品を販売することに集中し、消費者がそれを所有することを目的とするビジネスモデルです</li>
+				<li class="c">モノのサービス化とは、物理的な製品を販売するのではなく、その製品の利用をサービスとして提供し、所有よりも使用体験を重視するビジネスモデルです</li>
+				<li>モノのサービス化とは、製品を無料で提供し、広告収入によって利益を得るビジネスモデルです</li>
+				<li>モノのサービス化とは、製品を生産せず、完全にサービス業に転換することを目指すビジネスモデルです</li>
+			</ol>
+			<p class="e">2章 問題20</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			（【A】）は、海運業におけるデジタルトランスフォーメーションを推進する取り組みであり、船舶運航の効率化や安全性の向上を図るためのプロジェクトである。これは、IoTやビッグデータ解析を活用して、船舶管理や運航計画の最適化を目指している。</p>
+			<ol class="sa">
+				<li class="c">海事生産性革命(i-Shipping)</li>
+				<li>自動運転船舶（Autonomous Shipping）</li>
+				<li>船舶エネルギー管理（Ship Energy Management）</li>
+				<li>海洋資源探査（Marine Resource Exploration）</li>
+			</ol>
+			<p class="e">2章 問題21</p>
+		</li>
+		<li><p class="q">企業や社会において、データとデジタル技術を活用して、顧客や社会のニーズに合わせてサービスやビジネスモデルを変革するとともに、組織や企業文化・風土を変革し、競争上の優位性を確立することを指す言葉として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">デジタルトランスフォーメーション</li>
+				<li>デジタイゼーション</li>
+				<li>デジタライゼーション</li>
+				<li>デジタルシフト</li>
+			</ol>
+			<p class="e">2章 問題22</p>
+		</li>
+		<li><p class="q">「ソフトウェア化する世界」という概念について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ソフトウェア化する世界とは、物理的な製品が次第にソフトウェア中心のサービスに置き換わる現象を指し、これは特に金融業界に限定された動きである</li>
+				<li>ソフトウェア化する世界とは、物理的な製品が次第にソフトウェア中心のサービスに置き換わる現象を指し、これは自動車メーカーのみが影響を受けている</li>
+				<li>ソフトウェア化する世界とは、物理的な製品が次第にソフトウェア中心のサービスに置き換わる現象を指し、機械学習技術のみがこの動きの中心である</li>
+				<li class="c">ソフトウェア化する世界とは、物理的な製品が次第にソフトウェア中心のサービスに置き換わる現象を指し、多くの産業が影響を受けている</li>
+			</ol>
+			<p class="e">2章 問題23</p>
+		</li>
+		<li><p class="q">現実世界の物理的なモノやプロセスをコンピュータ上に再現し、リアルタイムのデータを用いてシミュレーションや分析を行うことで、製品の設計・製造プロセスの効率化や予測的なメンテナンスを可能にする技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>スマートファクトリー</li>
+				<li class="c">デジタルツイン</li>
+				<li>サイバーフィジカルシステム</li>
+				<li>バーチャルリアリティ</li>
+			</ol>
+			<p class="e">2章 問題24</p>
+		</li>
+		<li><p class="q">組織の発展段階を色で表現したフレデリック・ラルーの組織モデルにおいて、最も進化した組織形態とされ、「生命体」のような特徴を持ち、自主経営、全体性、存在目的という3つの特徴を持つ組織のことを何というか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>レッド組織</li>
+				<li>アンバー組織</li>
+				<li class="c">ティール組織</li>
+				<li>オレンジ組織</li>
+			</ol>
+			<p class="e">2章 問題25</p>
+		</li>
+		<li><p class="q">以下の説明に最も適切な選択肢を選べ。<br>
+			ブロックチェーンは、取引データを【A】によって記録し、分散管理することで改ざんを防ぐ技術である。この技術は暗号通貨の基盤として広く活用されている。</p>
+			<ol class="sa">
+				<li>中央サーバー</li>
+				<li>単一ノード</li>
+				<li class="c">連続したブロック</li>
+				<li>プライベートネットワーク</li>
+			</ol>
+			<p class="e">2章 問題26</p>
+		</li>
+		<li><p class="q">近年、日本企業で導入が進んでいる雇用形態で、職務内容や責任範囲、必要なスキルを明確に定義し、その職務に適した人材を採用・配置する雇用形態を指すものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>メンバーシップ型雇用</li>
+				<li>フリーランス型雇用</li>
+				<li>成果主義型雇用</li>
+				<li class="c">ジョブ型雇用</li>
+			</ol>
+			<p class="e">2章 問題27</p>
+		</li>
+		<li><p class="q">国土交通省が2016年に発表した「海事生産性革命」に関する取り組みについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>船舶の完全自動化による無人運航の実現のみを目指す取り組み</li>
+				<li>港湾の効率化のみを目指すデジタル化施策</li>
+				<li class="c">船舶の開発・建造から運航に至る全てのフェーズで生産性向上を目指す「i-Shipping」の取り組み</li>
+				<li>造船所の労働力確保のみに特化した施策</li>
+			</ol>
+			<p class="e">2章 問題28</p>
+		</li>
+		<li><p class="q">モノのデジタル化に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>モノのデジタル化とは、電子デバイスを用いて物理的な物体を完全に仮想化し、物理的な実体を不要にするプロセスです</li>
+				<li>モノのデジタル化は、製品やサービスをオンライン市場で販売するための単なる広告手段を指します</li>
+				<li>モノのデジタル化とは、デジタルデータを利用して製品を大量生産することを指します</li>
+				<li class="c">モノのデジタル化とは、物理的な物体の情報をデジタルデータとして取り込み、管理や分析を可能にするプロセスです</li>
+			</ol>
+			<p class="e">2章 問題29</p>
+		</li>
+		<li><p class="q">近年、社会のデジタル化が進み、様々なデータが生成・収集・分析され、そこから得られた知見や価値に基づいて意思決定や行動が行われる社会へと変化してきている。このように、データの活用が社会の発展や変革の原動力となる社会を何というか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>スマート社会</li>
+				<li>情報化社会</li>
+				<li>デジタル社会</li>
+				<li class="c">データ主導社会</li>
+			</ol>
+			<p class="e">2章 問題30</p>
+		</li>
+		<li><p class="q">デジタルトランスフォーメーションの記述として、最適なものを選べ。</p>
+			<ol class="sa">
+				<li>デジタルトランスフォーメーションは、情報技術の導入により、新しい工場設備を設置することを指します</li>
+				<li class="c">デジタルトランスフォーメーションは、デジタル技術を活用して、ビジネスモデルや業務プロセスを刷新し、企業全体の変革を推進するプロセスを指します</li>
+				<li>デジタルトランスフォーメーションは、既存の旧式のアナログ技術をすべてデジタル技術に変換する取り組みを指します</li>
+				<li>デジタルトランスフォーメーションは、オンラインマーケティング戦略の拡大を主目的とした施策を指します</li>
+			</ol>
+			<p class="e">2章 問題31</p>
+		</li>
+		<li><p class="q">アート思考に関する以下の記述のうち、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>アート思考は、論理的かつ分析的なプロセスであり、問題解決を効率的に行うための手法です</li>
+				<li>アート思考は、特定の芸術作品を作成する過程でのみ使用される思考法である</li>
+				<li>アート思考は、デザイン思考と同一であり、製品やサービスの設計に特化している</li>
+				<li class="c">アート思考は、創造的で直感的な考え方を重視し、未知の問題に対する多様な視点を見出すための手法です</li>
+			</ol>
+			<p class="e">2章 問題32</p>
+		</li>
+		<li><p class="q">エコシステム型ビジネスの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>エコシステム型ビジネスは、特定の企業がすべての供給および流通をコントロールするビジネスモデルである</li>
+				<li class="c">エコシステム型ビジネスは、複数の企業が連携し合い、相互に利益を享受しながら市場全体の成長を目指すビジネスモデルである</li>
+				<li>エコシステム型ビジネスは、一企業が独占的に市場を支配することで競争の排除を図るビジネスモデルである</li>
+				<li>エコシステム型ビジネスは、利益追求を最優先し、パートナーシップを最小限にとどめるビジネスモデルである</li>
+			</ol>
+			<p class="e">2章 問題33</p>
+		</li>
+		<li><p class="q">D2C（Direct to Consumer）とは、どのようなビジネスモデルを指す言葉か、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">消費者に直接製品を販売するモデル</li>
+				<li>仲介業者を介して大量販売するモデル</li>
+				<li>店舗を通じて販売する従来型のモデル</li>
+				<li>中古品をオークション形式で販売するモデル</li>
+			</ol>
+			<p class="e">2章 問題34</p>
+		</li>
+		<li><p class="q">インターネットを介して、個人が保有する遊休資産（スキルや空間、モノなど）を他者と共有・交換して利用する経済活動の形態を表す、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>サブスクリプション</li>
+				<li>クラウドファンディング</li>
+				<li>フリーマーケット</li>
+				<li class="c">シェアリングエコノミー</li>
+			</ol>
+			<p class="e">2章 問題35</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選びなさい。<br>
+			リーンスタートアップとは、新しいビジネスやプロジェクトを迅速かつ効果的に開始するための方法論である。【A】を繰り返し行うことで、顧客ニーズに最適な製品やサービスを開発することに焦点を当てている。</p>
+			<ol class="sa">
+				<li class="c">仮説検証</li>
+				<li>完璧な製品開発</li>
+				<li>長期計画の策定</li>
+				<li>大規模投資の先行</li>
+			</ol>
+			<p class="e">2章 問題36</p>
+		</li>
+		<li><p class="q">デジタルプラットフォーマーを中心に、複数の企業や個人が参加し、相互に価値を創出・共有することで、従来の業界の枠を超えて新たな価値を生み出すビジネスモデルについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">エコシステム型ビジネス</li>
+				<li>シェアリングエコノミー</li>
+				<li>サブスクリプション型ビジネス</li>
+				<li>フランチャイズビジネス</li>
+			</ol>
+			<p class="e">2章 問題37</p>
+		</li>
+		<li><p class="q">以下の中から、デザイン思考に最も関連する特徴を選べ。</p>
+			<ol class="sa">
+				<li class="c">ユーザーのニーズを深く理解し、共感を起点に問題を定義するプロセス</li>
+				<li>科学的手法を用いてデータを解析し、最適な答えを導くプロセス</li>
+				<li>組織の上下関係を重視し、トップダウンで決定を下すプロセス</li>
+				<li>市場の現状分析を重視し、競合他社を模倣するプロセス</li>
+			</ol>
+			<p class="e">2章 問題38</p>
+		</li>
+		<li><p class="q">デジタル技術の進化により、ユーザーが様々なデバイスやプラットフォームを通じて、シームレスかつ一貫性のある体験を得られるようになっている。PCやスマートフォン、タブレット、スマートウォッチなど、複数のデバイスを横断して、統一された体験を提供する考え方として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>クロスプラットフォーム</li>
+				<li>オムニチャネル</li>
+				<li>ユーザーエクスペリエンス</li>
+				<li class="c">マルチエクスペリエンス</li>
+			</ol>
+			<p class="e">2章 問題39</p>
+		</li>
+		<li><p class="q">サブスク（定額化）について最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>サブスクは、商品の購入時に一度だけ料金を支払う仕組みで、一度の購入で所有権がユーザーに移る販売モデルです</li>
+				<li>サブスクは、商品の使用期間に応じてその都度料金を支払う仕組みで、購入ごとに料金が発生します</li>
+				<li>サブスクは、商品の無料提供を前提とし、広告収入で運営を維持するビジネスモデルです</li>
+				<li class="c">サブスクは、一定期間ごとに定額料金を支払い続けることで商品やサービスを利用し続けられるビジネスモデルです</li>
+			</ol>
+			<p class="e">2章 問題40</p>
+		</li>
+		<li><p class="q">機械学習において、データが新しく得られるたびに確率分布を更新し、より精度の高い推定を行う統計的推定手法について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>最尤推定</li>
+				<li class="c">ベイズ推定</li>
+				<li>カルマンフィルタ</li>
+				<li>モンテカルロ法</li>
+			</ol>
+			<p class="e">2章 問題41</p>
+		</li>
+		<li><p class="q">ムーアの法則に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ムーアの法則は、コンピュータの処理速度が毎年倍増するという仮説で、技術の進化を予測したものです</li>
+				<li>ムーアの法則は、コンピュータのメモリ容量が毎年倍増するという仮説で、ストレージ技術の進化を予測したものです</li>
+				<li>ムーアの法則は、通信速度が毎年倍増するという仮説で、ネットワーク技術の進化を予測したものです</li>
+				<li class="c">ムーアの法則は、集積回路上のトランジスタ数が約2年ごとに倍増するという仮説で、半導体技術の進化を予測したものです</li>
+			</ol>
+			<p class="e">2章 問題42</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>3.業務(仕組みとしてのIT)</h2>
+	<div>
+	<ol>
+		<li><p class="q">RPA（Robotics Process Automation）とは、企業の業務プロセスを自動化するための技術である。特に反復的でルールに基づいた人間の作業を自動化することができる。この技術を活用することで、業務プロセスの効率化やコスト削減が期待されている。次のうち、RPAの特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ルールに基づいた反復作業の自動化</li>
+				<li>人間の感情を認識し反映する能力</li>
+				<li>データベースの新規設定と最適化</li>
+				<li>人工知能を用いて意思決定を行う能力</li>
+			</ol>
+			<p class="e">3章 問題1</p>
+		</li>
+		<li><p class="q">産業分野におけるIoTシステムやデータ連携の共通基盤として、経済産業省が2018年に公表した標準的な参照アーキテクチャについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>CPSF (Cyber Physical System Framework)</li>
+				<li class="c">CIOF (Connected Industries Open Framework)</li>
+				<li>IOWN (Innovative Optical and Wireless Network)</li>
+				<li>FIWARE (Future Internet Core Platform)</li>
+			</ol>
+			<p class="e">3章 問題2</p>
+		</li>
+		<li><p class="q">ユニクロは「再生衣料」という取り組みで、使用済みの衣類を回収して素材を再利用することで環境に優しい製品づくりを進めている。この取り組みは、資源の効率的な利用と環境負荷の軽減を目指している。このような衣類の再利用を通じて持続可能性を考慮した製品を生産することを指す概念として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>クイックファッション</li>
+				<li class="c">サーキュラーエコノミー</li>
+				<li>バイオミミクリ</li>
+				<li>リニアエコノミー</li>
+			</ol>
+			<p class="e">3章 問題3</p>
+		</li>
+		<li><p class="q">以下の説明のうち、AI発注について最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">人工知能（AI）が過去の発注データや在庫状況、販売実績などを分析し、最適な発注量や発注タイミングを自動的に判断して発注を行うシステム</li>
+				<li>人工知能（AI）がeコマースサイトの商品を自動的に購入し、価格差を利用して利益を得るシステム</li>
+				<li>倉庫内の在庫管理を人工知能（AI）が24時間体制で監視し、商品の入出荷を記録するシステム</li>
+				<li>顧客からの注文を人工知能（AI）が受け付け、配送業者に自動的に依頼するシステム</li>
+			</ol>
+			<p class="e">3章 問題4</p>
+		</li>
+		<li><p class="q">物流倉庫におけるロボット活用の説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AGV（無人搬送車）のみを使用し、商品棚は固定式の従来型システムを採用している</li>
+				<li class="c">Amazon物流ロボットは、商品棚ごと移動できるロボットで、作業者の元に商品を運ぶことで作業効率を向上させている</li>
+				<li>倉庫内のすべての作業を完全自動化し、人の作業を必要としないシステムを実現している</li>
+				<li>ドローンを使用して倉庫内の在庫管理と商品のピッキング作業を行っている</li>
+			</ol>
+			<p class="e">3章 問題5</p>
+		</li>
+		<li><p class="q">以下の選択肢から、顔認証システム「ファストトラベル」に最も関連するものを選べ。<br>
+			顔認証システム「ファストトラベル」は、空港などで【A】を簡素化するための技術として利用されている。</p>
+			<ol class="sa">
+				<li>手荷物預け</li>
+				<li class="c">チェックイン手続き</li>
+				<li>機内食の選択</li>
+				<li>天候情報の提供</li>
+			</ol>
+			<p class="e">3章 問題6</p>
+		</li>
+		<li><p class="q">製造現場のIoT化において、工作機械やロボットなどの稼働状況をリアルタイムでモニタリングし、生産性向上や予知保全を実現するためのファナックのIoTプラットフォームとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">Field System</li>
+				<li>Smart Factory</li>
+				<li>Digital Twin</li>
+				<li>Industry 4.0</li>
+			</ol>
+			<p class="e">3章 問題7</p>
+		</li>
+		<li><p class="q">空港での出入国手続きの効率化・円滑化を目的として、顔写真と旅券情報を事前に登録することで、空港での手続きを顔認証のみで完了できるシステムとして、2019年に成田国際空港で導入された技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">顔認証システム「ファストトラベル」</li>
+				<li>デジタルパスポート認証</li>
+				<li>生体認証ゲート</li>
+				<li>スマートエアポートシステム</li>
+			</ol>
+			<p class="e">3章 問題8</p>
+		</li>
+		<li><p class="q">Predixとは、GE（ゼネラル・エレクトリック）が開発したIoTプラットフォームであり、産業界でのデータ収集や分析、予測に活用されることを目的としている。このプラットフォームが特に力を入れている分野はどれか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">産業用データの収集と分析</li>
+				<li>ソーシャルメディアの運用</li>
+				<li>オンラインショッピングの支援</li>
+				<li>ゲーム開発用エンジン</li>
+			</ol>
+			<p class="e">3章 問題9</p>
+		</li>
+		<li><p class="q">IoT（Internet of Things）がもたらすイノベーションの説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>従来のインターネット通信を高速化し、人と人とのコミュニケーションを円滑にする技術革新</li>
+				<li class="c">あらゆるモノをインターネットにつなぎ、データ収集・分析により新たな価値を創造する技術革新</li>
+				<li>大規模なデータセンターを構築し、企業の情報システムを集中管理する技術革新</li>
+				<li>人工知能を活用して、ソフトウェアの開発工程を完全自動化する技術革新</li>
+			</ol>
+			<p class="e">3章 問題10</p>
+		</li>
+		<li><p class="q">企業活動において、原材料の調達から製造、在庫管理、物流、販売までの一連の供給の流れを一元的に管理・最適化し、コスト削減や顧客満足度の向上を図る経営手法として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ERP（Enterprise Resource Planning）</li>
+				<li>CRM（Customer Relationship Management）</li>
+				<li>PLM（Product Lifecycle Management）</li>
+				<li class="c">SCM（Supply Chain Management）</li>
+			</ol>
+			<p class="e">3章 問題11</p>
+		</li>
+		<li><p class="q">企業の基幹システムをクラウド環境で統合的に管理・運用するシステムで、人事、財務、在庫管理、生産管理などの業務プロセスを一元化し、導入・運用コストの削減や業務効率化を実現するソリューションとして注目されているものについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>グループウェア</li>
+				<li class="c">クラウドERP</li>
+				<li>SCM</li>
+				<li>データウェアハウス</li>
+			</ol>
+			<p class="e">3章 問題12</p>
+		</li>
+		<li><p class="q">仮想空間上で人々が交流やコミュニケーション、経済活動などを行うことができる3次元の仮想空間プラットフォームについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>クラウドコンピューティング</li>
+				<li class="c">メタバース</li>
+				<li>デジタルトランスフォーメーション</li>
+				<li>Web3.0</li>
+			</ol>
+			<p class="e">3章 問題13</p>
+		</li>
+		<li><p class="q">以下の記述において、最も適切な選択肢を選べ。<br>
+			物流におけるDXの成功事例として、ニトリホールディングスが実現した「デジタル物流改革」がある。この改革では、配送センターにおける作業効率化のために、AIを活用した需要予測と在庫の最適化、作業員の動線分析による効率的な商品配置、自動搬送ロボットの導入など、様々なデジタル技術を活用している。このような物流改革を表す最も適切な用語はどれか。</p>
+			<ol class="sa">
+				<li>スマートサプライ</li>
+				<li class="c">デジタル物流</li>
+				<li>自動配送システム</li>
+				<li>物流IoT</li>
+			</ol>
+			<p class="e">3章 問題14</p>
+		</li>
+		<li><p class="q">以下の説明のうち、カジュアル衣料品店「ワークマンプラス」に関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>主に建設作業員向けの作業着を専門に販売する店舗で、従来のワークマンと同じ商品構成となっている</li>
+				<li>スポーツウェアのみを専門的に取り扱う店舗で、アウトドアブランドとの協業商品を中心に展開している</li>
+				<li class="c">従来の作業着をカジュアルウェアとして再解釈し、一般消費者向けにファッション性を重視した商品を展開する店舗である</li>
+				<li>高級ブランド衣料品のアウトレット販売を主力とする店舗で、従来のワークマンとは異なる客層をターゲットとしている</li>
+			</ol>
+			<p class="e">3章 問題15</p>
+		</li>
+		<li><p class="q">飲食業界におけるDXの具体例として、McDonald'sがドライブスルーに導入したAIシステムについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>店舗の防犯カメラにAIを導入し、不審者を検知するシステム</li>
+				<li>ドライブスルーの料金支払いを完全自動化するシステム</li>
+				<li>スマートフォンアプリと連携して注文を事前に受け付けるシステム</li>
+				<li class="c">音声認識AIを活用して注文を自動的に受け付けるシステム</li>
+			</ol>
+			<p class="e">3章 問題16</p>
+		</li>
+		<li><p class="q">カジュアル衣料品店「ワークマンプラス」は、作業服で有名なワークマンの系列店であり、一般消費者向けに展開している。アウトドアやスポーツ、日常使いに適した様々なアイテムを提供していることで人気を集めている。この店舗の特長として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>高級ファッションブランドを中心に取り扱っている</li>
+				<li>主に子供服のみを展開している</li>
+				<li>高級アウトドア用品の専門店である</li>
+				<li class="c">作業服だけでなく、カジュアルな衣料品を提供している</li>
+			</ol>
+			<p class="e">3章 問題17</p>
+		</li>
+		<li><p class="q">産業用IoTプラットフォームについて、以下の説明のうち最も適切な選択肢を選んでください。GE（ゼネラル・エレクトリック）社が開発した、産業機器からのデータ収集、分析、可視化を行い、予知保全や効率化を実現するクラウドベースのプラットフォームの名称を指すものはどれか。</p>
+			<ol class="sa">
+				<li class="c">Predix</li>
+				<li>SAP IoT</li>
+				<li>Azure IoT Hub</li>
+				<li>AWS IoT Core</li>
+			</ol>
+			<p class="e">3章 問題18</p>
+		</li>
+		<li><p class="q">QRコード決済は、スマートフォンを用いてQRコードを読み取ることで、簡便に代金を支払うことができる決済方法の一つである。この技術により、店舗における支払いがスムーズになり、現金を持ち歩く必要がなくなった。QRコード決済の例として最も適切なものを選べ。</p>
+			<ol class="sa">
+				<li>電子マネー</li>
+				<li>クレジットカード</li>
+				<li>銀行振込</li>
+				<li class="c">PayPay</li>
+			</ol>
+			<p class="e">3章 問題19</p>
+		</li>
+		<li><p class="q">ビジネス価値の進化事例として知られる企業の一つであるKomatsuは、デジタルトランスフォーメーション（DX）を通じてどのような具体的な取り組みを行い、生産性の向上や効率化を実現したか。最も適切な選択肢を選べ・</p>
+			<ol class="sa">
+				<li>全ての工場をロボット化し、人間の作業を完全に不要にした</li>
+				<li>ソーシャルメディアの活用を強化し、オンライン広告を増やした</li>
+				<li>他社との合併を進め、新規事業を展開した</li>
+				<li class="c">ICTを活用した「スマートコンストラクション」技術を導入した</li>
+			</ol>
+			<p class="e">3章 問題20</p>
+		</li>
+		<li><p class="q">デジタル技術を活用したコマツ(Komatsu)の建設機械のビジネスモデル変革について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">建設機械単体の販売から、ICTを活用した建設現場全体のソリューション提供へと進化させ、機械の稼働データを活用した予防保全や施工の効率化を実現している</li>
+				<li>建設機械の製造工程のみをデジタル化し、生産性を向上させている</li>
+				<li>オンラインでの建設機械の販売に特化し、eコマース事業へと完全移行している</li>
+				<li>建設機械のレンタル事業のみをデジタル化し、予約システムを構築している</li>
+			</ol>
+			<p class="e">3章 問題21</p>
+		</li>
+		<li><p class="q">以下のうち、CIOF（Connected Industries Open Framework）の説明として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>産業分野におけるAI技術の標準化を目指した、国際的な規格フレームワーク</li>
+				<li class="c">製造業をはじめとした産業分野のデータ連携を促進するための共通基盤となるフレームワーク</li>
+				<li>IoTデバイスのセキュリティ対策に特化した、政府主導のサイバーセキュリティフレームワーク</li>
+				<li>クラウドサービス事業者間の相互運用性を確保するための技術仕様を定めたガイドライン</li>
+			</ol>
+			<p class="e">3章 問題22</p>
+		</li>
+		<li><p class="q">Amazon Goとは、先進的な技術を活用してレジをなくし、より便利なショッピング体験を提供するコンビニのことである。このコンビニで導入されている技術は何を利用しているのか、最も適切な選択肢を選べ</p>
+			<ol class="sa">
+				<li>バーチャルリアリティ（VR）</li>
+				<li>ドローン配送技術</li>
+				<li class="c">コンピュータビジョンと機械学習</li>
+				<li>電子商取引システム</li>
+			</ol>
+			<p class="e">3章 問題23</p>
+		</li>
+		<li><p class="q">以下の説明の中で、SCM（Supply Chain Management）について最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>製造業における生産管理のみを対象とし、在庫管理や生産スケジュール管理を行う手法である</li>
+				<li>顧客からの問い合わせや苦情対応を一元管理し、顧客満足度を向上させるための経営手法である</li>
+				<li class="c">原材料の調達から製造、物流、販売までの一連の流れを最適化し、効率的に管理する経営手法である</li>
+				<li>企業内の人材育成や評価制度を体系化し、従業員のモチベーション向上を図る管理手法である</li>
+			</ol>
+			<p class="e">3章 問題24</p>
+		</li>
+		<li><p class="q">健康・医療・介護等データの流通・利活用環境について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">健康・医療・介護等データの流通・利活用環境は、個人情報の保護とデータの匿名化を重視しながら、患者の治療とケアの質の向上を目指すものである</li>
+				<li>健康・医療・介護等データの流通・利活用環境では、データは主に病院のみに保存され、他の医療機関との共有は行われない</li>
+				<li>健康・医療・介護等データの流通・利活用環境は、データの収集が困難であり、ほとんどの場合手動で行う必要がある</li>
+				<li>健康・医療・介護等データの流通・利活用環境は、プライバシーを侵害する恐れがあるため、データの利活用は制限されるべきである</li>
+			</ol>
+			<p class="e">3章 問題25</p>
+		</li>
+		<li><p class="q">業務の効率化やコスト削減を実現するために、人間がコンピュータを操作して行う定型的な作業を、ソフトウェアのロボットにより自動化する技術のことを指す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">RPA(Robotics Process Automation)</li>
+				<li>AI(Artificial Intelligence)</li>
+				<li>OCR(Optical Character Recognition)</li>
+				<li>BPR(Business Process Re-engineering)</li>
+			</ol>
+			<p class="e">3章 問題26</p>
+		</li>
+		<li><p class="q">以下のシステムの中から、クラウドERPについて最も適切な説明を選べ。</p>
+			<ol class="sa">
+				<li>社内のサーバーにERPシステムを導入し、インターネット経由でアクセスできるようにしたシステム</li>
+				<li>複数の企業が共同で利用するために構築した大規模なデータセンターで運用されるERPシステム</li>
+				<li>従来のERPシステムをそのままクラウド上に移行したもので、カスタマイズ性を重視したシステム</li>
+				<li class="c">インターネットを通じてERPシステムをサービスとして利用でき、導入や運用の負担を軽減できるシステム</li>
+			</ol>
+			<p class="e">3章 問題27</p>
+		</li>
+		<li><p class="q">以下の説明で示される決済方式として、最も適切な選択肢を選べ。<br>
+			スマートフォンのカメラで店舗側が提示する二次元コードを読み取るか、利用者側の端末に表示された二次元コードを店舗側が読み取ることで、即時に代金の支払いが完了する仕組みのことを指します。近年、キャッシュレス決済の一つとして普及が進んでいる。</p>
+			<ol class="sa">
+				<li>NFC決済</li>
+				<li class="c">QRコード決済</li>
+				<li>ICカード決済</li>
+				<li>生体認証決済</li>
+			</ol>
+			<p class="e">3章 問題28</p>
+		</li>
+		<li><p class="q">健康・医療・介護等データの流通・利活用環境を整えるために実施される施策に関する技術や制度のうち、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>MRPシステム</li>
+				<li>Enterprise Resource Planning（ERP）</li>
+				<li>Blockchain</li>
+				<li class="c">マイナポータル</li>
+			</ol>
+			<p class="e">3章 問題29</p>
+		</li>
+		<li><p class="q">健康・医療・介護等データの流通・利活用環境に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">医療機関・介護事業者等の保有する医療・介護データを本人同意のもとで安全に流通させ、研究機関等での研究開発や新サービスの創出に活用できる環境を整備することを目指している</li>
+				<li>医療機関・介護事業者等の保有する医療・介護データは、本人同意の有無に関わらず、研究機関等での研究開発に活用できる</li>
+				<li>医療機関・介護事業者等の保有する医療・介護データは、公的機関での利用のみに制限され、民間企業での活用は一切認められていない</li>
+				<li>医療機関・介護事業者等の保有する医療・介護データは、匿名化すれば本人同意なしで自由に流通・活用できる</li>
+			</ol>
+			<p class="e">3章 問題30</p>
+		</li>
+		<li><p class="q">以下の記述のうち、ユニクロの「再生衣料」に関する説明として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>古着を裁断して新しい素材として活用し、新商品として生まれ変わらせるリサイクルの取り組みである</li>
+				<li>店頭で回収した衣類を発展途上国に寄付して、現地の人々の生活支援を行う取り組みである</li>
+				<li class="c">店頭で回収した衣類から繊維を取り出し、新しい衣類の原料として再利用するリサイクルの取り組みである</li>
+				<li>衣類を染め直して、新しいデザインの商品として販売する環境配慮型の取り組みである</li>
+			</ol>
+			<p class="e">3章 問題31</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>4.商品(商品としてのIT)</h2>
+	<div>
+	<ol>
+		<li><p class="q">ヘッドアップディスプレイの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ヘッドアップディスプレイは、運転中に視線を下げずに情報を得られるように、フロントガラスに情報を投影する技術である</li>
+				<li>ヘッドアップディスプレイは、車内のダッシュボードに内蔵されるスクリーンで、運転情報を表示する技術である</li>
+				<li>ヘッドアップディスプレイは、スマートフォンに接続して、手元で情報を確認するためのアプリである</li>
+				<li>ヘッドアップディスプレイは、外部デバイスと接続して、リアルタイムでナビゲーションを提供するイヤホン型デバイスである</li>
+			</ol>
+			<p class="e">4章 問題1</p>
+		</li>
+		<li><p class="q">IoT開発用のマイコンボードについて、以下の説明のうち最も適切な選択肢を選べ。<br>
+			ソニーが開発・販売する、Arduino互換のIoT開発向けマイコンボードで、6軸センサーやBluetooth Low Energy、NFCなどを搭載し、様々なセンサーとの接続が可能な統合開発環境を提供する製品は何か。</p>
+			<ol class="sa">
+				<li class="c">スプレッセンス</li>
+				<li>Raspberry Pi</li>
+				<li>ESP32</li>
+				<li>M5Stack</li>
+			</ol>
+			<p class="e">4章 問題2</p>
+		</li>
+		<li><p class="q">データサイエンスやAI分野におけるオンラインのプラットフォームで、データ分析コンペティションを通じて企業や組織が抱える課題解決を目指し、世界中のデータサイエンティストが競い合う場として知られているものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>GitHub</li>
+				<li>Stack Overflow</li>
+				<li>Coursera</li>
+				<li class="c">Kaggle</li>
+			</ol>
+			<p class="e">4章 問題3</p>
+		</li>
+		<li><p class="q">立体ディスプレイの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>立体ディスプレイは、画像を2D平面として表示し、視覚的な奥行きの効果をシミュレートする技術である</li>
+				<li>立体ディスプレイは、専用のメガネが不要であり、裸眼で高解像度の2D画像のみを見ることができる技術である</li>
+				<li>立体ディスプレイは、音声と同期して画面上に文字を立体的に表示する技術である</li>
+				<li class="c">立体ディスプレイは、専用の技術を用いて、通常の2Dディスプレイでは得られないリアルな3D映像を裸眼で視覚できる技術である</li>
+			</ol>
+			<p class="e">4章 問題4</p>
+		</li>
+		<li><p class="q">製造業のデジタルトランスフォーメーションにおいて重要な役割を果たす技術の一つで、デジタルデータを基に、樹脂や金属などの素材を積層して立体物を造形する技術のことを指す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>CNC工作機械</li>
+				<li>レーザーカッター</li>
+				<li>切削加工機</li>
+				<li class="c">3Dプリンター</li>
+			</ol>
+			<p class="e">4章 問題5</p>
+		</li>
+		<li><p class="q">AIアナウンサーは、コンピュータープログラムを用いて【A】を生成し、情報を伝達するシステムです。この技術は、テレビやラジオでのニュース配信、天気予報、交通情報などに利用されており、人間のアナウンサーに代わって情報を提供することができる。以下の選択肢の中で、AIアナウンサーが生成するものを選べ。</p>
+			<ol class="sa">
+				<li class="c">音声データ</li>
+				<li>画像データ</li>
+				<li>テキストデータ</li>
+				<li>動画データ</li>
+			</ol>
+			<p class="e">4章 問題6</p>
+		</li>
+		<li><p class="q">AIアナウンサーについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">人工知能技術を活用して、人間のアナウンサーのように音声を生成し、ニュースやコンテンツを読み上げることができるデジタルアナウンサーである</li>
+				<li>テレビ局専用に開発された特殊なロボットであり、人間のアナウンサーの代わりに放送局で実際に働くことができる</li>
+				<li>あらかじめ録音された人間のアナウンサーの音声を組み合わせて、新しい文章を読み上げるシステムである</li>
+				<li>スマートスピーカーの音声アシスタント機能を放送用に特化させたものである</li>
+			</ol>
+			<p class="e">4章 問題7</p>
+		</li>
+		<li><p class="q">ソニーのVRゴーグル「PS VR2」についての記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>PS VR2はソニーが開発した初のVRゴーグルであり、PlayStation 3に対応している</li>
+				<li>PS VR2は独立したデバイスであり、追加のハードウェアなしで動作する</li>
+				<li>PS VR2はPC向けに開発されたものであり、PlayStationとの互換性はない</li>
+				<li class="c">PS VR2はソニーがPlayStation 5向けに開発したVRゴーグルである</li>
+			</ol>
+			<p class="e">4章 問題8</p>
+		</li>
+		<li><p class="q">AI「AlphaStar」は、ある特定のゲームでのプレイヤーとの対戦に用いられたAIシステムで、そのゲームにおいて人間のプロプレイヤーを打ち破ったことで注目された。このAIが活躍したゲームの名称を選択してください。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>League of Legends</li>
+				<li>Minecraft</li>
+				<li>Super Mario Bros.</li>
+				<li class="c">StarCraft II</li>
+			</ol>
+			<p class="e">4章 問題9</p>
+		</li>
+		<li><p class="q">AIスピーカについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AIスピーカは、音声認識を通じて音楽を再生することに特化したデバイスであり、その他の機能は持たない</li>
+				<li>AIスピーカは、ユーザーの音声コマンドに応じてインターネットから情報を取得し、家電の制御や質問への回答を行うことができる</li>
+				<li>AIスピーカは、スマートフォンと同じくらい複雑な計算処理能力を持ち、独立してアプリケーションを実行できる</li>
+				<li class="c">AIスピーカは、ユーザーの音声コマンドに応じて、音楽再生や天気情報の提供など、さまざまな機能を持つ音声アシスタントデバイスである</li>
+			</ol>
+			<p class="e">4章 問題10</p>
+		</li>
+		<li><p class="q">運転中の安全性と利便性を向上させるために、フロントガラスやコンバイナー（専用の透明な小型スクリーン）に速度、ナビゲーション情報、警告などの情報を投影し、運転手の視線移動を最小限に抑える表示装置について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ヘッドアップディスプレイ</li>
+				<li>カーナビゲーション</li>
+				<li>デジタルメーター</li>
+				<li>インフォテインメントシステム</li>
+			</ol>
+			<p class="e">4章 問題11</p>
+		</li>
+		<li><p class="q">ロボットaiboについての説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>aiboは掃除機の機能を備えたロボットで、自動で部屋を清掃します</li>
+				<li>aiboは医療機器として使用されるロボットで、患者の治療をサポートします</li>
+				<li class="c">aiboはエンターテインメントロボットで、ペットのように振る舞い、人とコミュニケーションを楽しむことができます</li>
+				<li>aiboは工場の生産ラインで使用される産業用ロボットで、製品の組み立てを行います</li>
+			</ol>
+			<p class="e">4章 問題12</p>
+		</li>
+		<li><p class="q">ウェアラブルデバイスに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ウェアラブルデバイスは、主に情報を受信するためのデバイスで、情報を送信する機能は持たない</li>
+				<li>ウェアラブルデバイスは、身体に取り付けることができるデバイスで、通常バッテリーの交換は不要である</li>
+				<li class="c">ウェアラブルデバイスは、身体に装着することで、健康管理や情報アクセスが可能になるデバイスである</li>
+				<li>ウェアラブルデバイスは、主にエンターテインメント用途に限定されたデバイスである</li>
+			</ol>
+			<p class="e">4章 問題13</p>
+		</li>
+		<li><p class="q">デリバリーロボットの説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">自動配送を行うロボットで、飲食店からの料理の配送や、物流倉庫から消費者への商品配送など、ラストワンマイル配送を効率化するために活用される自律走行型のロボット</li>
+				<li>人が遠隔操作することで配送を行うロボットで、主に道路での使用を想定し、高速道路での長距離輸送に特化した配送ロボット</li>
+				<li>自動配送を行うロボットで、主に工場内での部品運搬に特化しており、屋外での使用は想定されていない自律走行型のロボット</li>
+				<li>人が遠隔操作することで配送を行うロボットで、倉庫内での商品のピッキング作業に特化しており、一般道路での走行はできないロボット</li>
+			</ol>
+			<p class="e">4章 問題14</p>
+		</li>
+		<li><p class="q">医療分野におけるロボット技術の活用について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>手術支援ロボットは、医師の操作なしで自動的に手術を実施する完全自律型のロボットシステムである</li>
+				<li>手術支援ロボットは、手術室内での器具の受け渡しのみを担当する補助的なロボットシステムである</li>
+				<li>手術支援ロボットは、画像診断のみを行う専用の医療機器であり、実際の手術には使用できない</li>
+				<li class="c">手術支援ロボットは、医師の操作により精密な手術を可能にする遠隔操作型のロボットシステムである</li>
+			</ol>
+			<p class="e">4章 問題15</p>
+		</li>
+		<li><p class="q">以下の技術に関して、3Dプリンターに最も関連のある選択肢を選べ。<br>
+			3Dプリンターは、デジタルデータをもとにして三次元の物体を作成するために使用される装置である。これにより、製造業や医療分野など様々な分野での活用が進んでいる。</p>
+			<ol class="sa">
+				<li>加工対象を削り取る方式</li>
+				<li class="c">材料を積み重ねる方式</li>
+				<li>対象物をスキャンしてデータ化する方式</li>
+				<li>デジタル画像を印刷する方式</li>
+			</ol>
+			<p class="e">4章 問題16</p>
+		</li>
+		<li><p class="q">小型のシングルボードコンピュータで、教育用に開発されたものの、その後IoTデバイスとしても広く普及し、LinuxベースのOSで動作し、GPIOピンを備え、プログラミング学習やDIYプロジェクトに適している機器として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Arduino（アルデュイーノ）</li>
+				<li>micro:bit（マイクロビット）</li>
+				<li>NVIDIA Jetson</li>
+				<li class="c">Raspberry Pi（ラズベリー パイ）</li>
+			</ol>
+			<p class="e">4章 問題17</p>
+		</li>
+		<li><p class="q">仮想現実（VR）技術を活用したゲーム機器において、2023年2月にソニー・インタラクティブエンタテインメントから発売された最新のVRヘッドセットについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">PS VR2</li>
+				<li>Oculus Quest 2</li>
+				<li>PS VR</li>
+				<li>HTC VIVE</li>
+			</ol>
+			<p class="e">4章 問題18</p>
+		</li>
+		<li><p class="q">Nextageとは、人間と共に作業を行うために設計された産業用ロボットであり、多様な生産現場で活用されている。このロボットの特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>火星探査を目的としたロボット</li>
+				<li class="c">人間との協働作業を目的としたロボット</li>
+				<li>家庭用掃除ロボット</li>
+				<li>水中探査に特化したロボット</li>
+			</ol>
+			<p class="e">4章 問題19</p>
+		</li>
+		<li><p class="q">電力使用量をデジタルで計測し、通信機能を備えた次世代電力量計について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>アナログメーター</li>
+				<li>電力スマートグリッド</li>
+				<li class="c">スマートメーター</li>
+				<li>デジタルパワーメーター</li>
+			</ol>
+			<p class="e">4章 問題20</p>
+		</li>
+		<li><p class="q">次のうち、医療分野において手術支援ロボの主な役割として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>患者の予約管理を行う</li>
+				<li>手術室の清掃を自動化する</li>
+				<li>薬剤の投与スケジュールを管理する</li>
+				<li class="c">外科医による手術を支援する</li>
+			</ol>
+			<p class="e">4章 問題21</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			スマートメーターとは、【A】を可能にする電力やガス、水道の使用量をリアルタイムで計測し、通信機能を備えている計測器である。これにより、効率的なエネルギー管理や自動検針、使用量の見える化などが可能となる。</p>
+			<ol class="sa">
+				<li>太陽光発電の効率向上</li>
+				<li class="c">エネルギーの使用状況の可視化</li>
+				<li>電源の安定供給</li>
+				<li>電力線通信機能の強化</li>
+			</ol>
+			<p class="e">4章 問題22</p>
+		</li>
+		<li><p class="q">IoTデバイスとして活用される「賢い監視カメラ」の特徴について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>カメラで撮影した映像をすべてクラウドに送信し、人間のオペレーターが24時間体制で監視することで、不審者や異常を検知するシステムである</li>
+				<li>従来の監視カメラと同様に映像を記録するだけで、異常検知などの機能は持たないが、高解像度で鮮明な映像を撮影できるシステムである</li>
+				<li class="c">AIを活用して映像をリアルタイムで解析し、人物の行動や物体の検知、異常事態の察知などを自動的に行い、必要な場合のみ通知を送信するシステムである</li>
+				<li>定期的に映像をスキャンして不審者を検知し、検知した場合は自動的に警察に通報するシステムである</li>
+			</ol>
+			<p class="e">4章 問題23</p>
+		</li>
+		<li><p class="q">GitHubについて最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>GitHubは、主に画像や動画の共有を目的としたオンラインプラットフォームである</li>
+				<li class="c">GitHubは、ソフトウェア開発プロジェクトのバージョン管理と共同作業を円滑に行うためのプラットフォームであり、Gitを基盤にしています</li>
+				<li>GitHubは、金融取引を安全かつ効率的に行うためのオンラインツールである</li>
+				<li>GitHubは、オンライン上で電子書籍を無料で配布するためのサービスである</li>
+			</ol>
+			<p class="e">4章 問題24</p>
+		</li>
+		<li><p class="q">ローカル5Gは、特定の地域や施設において、【A】を活用して独自のネットワークを構築するためのシステムである。企業や地方自治体が自分たちのニーズに応じた無線通信環境を構築できるのが特長である。このようなことが可能になる背景として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>衛星通信の利用</li>
+				<li class="c">特定の周波数帯の割当</li>
+				<li>光ファイバーによる接続</li>
+				<li>既存のWi-Fi技術の応用</li>
+			</ol>
+			<p class="e">4章 問題25</p>
+		</li>
+		<li><p class="q">産業用ロボットの分野において、人間との協働作業を目的として開発された、双腕型のヒューマノイドロボットで、人間の作業者と同じ環境で安全に作業ができ、人の動作を模倣することで簡単にティーチングができる特徴を持つロボットの名称として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ASIMO</li>
+				<li class="c">Nextage</li>
+				<li>Pepper</li>
+				<li>Spot</li>
+			</ol>
+			<p class="e">4章 問題26</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選びなさい。<br>
+			【A】は、ソニーが開発したエンタテインメントロボットで、人工知能を活用して、犬のような動作やコミュニケーションをとることができる製品である。ユーザーとの対話を通じて学習し、個々のユーザーに応じた振る舞いを見せることが特長である。</p>
+			<ol class="sa">
+				<li class="c">ロボット aibo</li>
+				<li>ロボット Pepper</li>
+				<li>ロボット ASIMO</li>
+				<li>ロボット HAL</li>
+			</ol>
+			<p class="e">4章 問題27</p>
+		</li>
+		<li><p class="q">企業や自治体などが、自らの建物や敷地内で、独自の5Gシステムを構築し、運用することができる仕組みのことを何というか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>プライベート4G</li>
+				<li>キャリア5G</li>
+				<li class="c">ローカル5G</li>
+				<li>パーソナル5G</li>
+			</ol>
+			<p class="e">4章 問題28</p>
+		</li>
+		<li><p class="q">人手不足や非接触需要の高まりに対応するため、飲食店やスーパーマーケットなどでの商品配送に活用されている自律走行型の配送ロボットについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AGV（無人搬送車）</li>
+				<li>ドローン配送</li>
+				<li>宅配ロッカー</li>
+				<li class="c">デリバリーロボット</li>
+			</ol>
+			<p class="e">4章 問題29</p>
+		</li>
+		<li><p class="q">2019年に、プロゲーマーに勝利したことで注目を集めたDeepMindのAIシステムで、StarCraftⅡというリアルタイムストラテジーゲームにおいて人間のトッププレイヤーを上回る性能を示した、強化学習を用いた人工知能システムとして最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AlphaGo</li>
+				<li>AlphaZero</li>
+				<li>OpenAI Five</li>
+				<li class="c">AlphaStar</li>
+			</ol>
+			<p class="e">4章 問題30</p>
+		</li>
+		<li><p class="q">チャットボットの基本的な特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>チャットボットは、人工知能を用いて画像認識を行うシステムであり、ユーザーの入力をもとに情報を提供することができる</li>
+				<li class="c">チャットボットは、人工会話を通じてユーザーと対話し、質問に答えたりサポートを提供するプログラムであり、24時間利用可能な特性を持つ</li>
+				<li>チャットボットは、データベース内の情報をリアルタイムで更新し、ユーザーに最新のニュースを配信するシステムである</li>
+				<li>チャットボットは、オープンソースのプラットフォームを利用して開発され、簡単にカスタマイズすることができるアプリケーションである</li>
+			</ol>
+			<p class="e">4章 問題31</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>5.サービス(サービスとしてのIT)</h2>
+	<div>
+	<ol>
+		<li><p class="q">Airbnbに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Airbnbは、ホテルやリゾート施設を所有し、宿泊施設を提供する企業である</li>
+				<li>Airbnbは、旅行者向けのフライト予約サービスを中心に展開している企業である</li>
+				<li class="c">Airbnbは、世界中の個人が自宅を旅行者に短期貸しできるプラットフォームを提供する企業である</li>
+				<li>Airbnbは、旅行者向けにツアーガイドを直接雇用している企業である</li>
+			</ol>
+			<p class="e">5章 問題1</p>
+		</li>
+		<li><p class="q">次の文中の【A】に最も当てはまる言葉を選んでください。<br>
+			スマートホームの一環として、【A】は音声を介して家電やスマートデバイスを制御できるデバイスである。ユーザーの声を認識し、音楽の再生、天気予報の確認、照明の調整などを行うことができる。</p>
+			<ol class="sa">
+				<li>IoTハブ</li>
+				<li>スマートフォン</li>
+				<li class="c">スマートスピーカー</li>
+				<li>タブレット</li>
+			</ol>
+			<p class="e">5章 問題2</p>
+		</li>
+		<li><p class="q">組込型金融について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>組込型金融は、金融機関が提供する限定的なサービスを指し、顧客のニーズに応じた各種金融サービスの提供が難しい技術である</li>
+				<li>組込型金融は、銀行や金融機関が自社のサービスを他社に提供することなく、独自に提供する金融サービスを示す</li>
+				<li class="c">組込型金融は、非金融企業が自社の商品やサービスに金融機能を統合し、新たな顧客体験を創出するための技術である</li>
+				<li>組込型金融は、金融サービスをオンライン専用で提供するため、物理的な店舗を持たない金融モデルを指す</li>
+			</ol>
+			<p class="e">5章 問題3</p>
+		</li>
+		<li><p class="q">「ポケモンGO」に関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>「ポケモンGO」は、家の中に隠されたポケモンを探し出すための宅内探検ゲームです</li>
+				<li>「ポケモンGO」は、仮想空間でポケモンバトルを行うオンライン対戦ゲームです</li>
+				<li class="c">「ポケモンGO」は、現実世界を探索しながらポケモンを捕まえる拡張現実(AR)ゲームです</li>
+				<li>「ポケモンGO」は、ほかのプレイヤーとリアルタイムでポケモン交換を行う通信ゲームです</li>
+			</ol>
+			<p class="e">5章 問題4</p>
+		</li>
+		<li><p class="q">自動運転技術を競う世界初の自動運転レースシリーズとして知られ、電気自動運転レーシングカーが人工知能（AI）によって制御され、時速200マイル（約320km）以上で競争する革新的なモータースポーツを何というか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Formula E</li>
+				<li>Formula 1</li>
+				<li class="c">ROBORACE</li>
+				<li>RoboCup</li>
+			</ol>
+			<p class="e">5章 問題5</p>
+		</li>
+		<li><p class="q">スマートフォンの位置情報やカメラ機能を活用し、現実世界とバーチャル空間を組み合わせた拡張現実（AR）技術を用いて、現実世界でポケモンを捕まえることができるスマートフォン向けゲームアプリとして、2016年に大きな社会現象を巻き起こしたものはどれか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>モンスターストライク</li>
+				<li>パズル＆ドラゴンズ</li>
+				<li>ドラゴンクエストウォーク</li>
+				<li class="c">ポケモンGO</li>
+			</ol>
+			<p class="e">5章 問題6</p>
+		</li>
+		<li><p class="q">見守りサービスの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>見守りサービスは、家電製品の効率的な利用を目的としており、家庭内のすべての家電をオンラインで管理することに特化しています</li>
+				<li>見守りサービスは、外出先から家庭内の電力消費をモニタリングし、節電を促進するシステムである</li>
+				<li class="c">見守りサービスは、高齢者や子供などの安全を遠隔で確認し、緊急時に対応できる仕組みを提供するサービスである</li>
+				<li>見守りサービスは、企業のセキュリティを強化するためのシステムで、社員の行動を24時間監視するものである</li>
+			</ol>
+			<p class="e">5章 問題7</p>
+		</li>
+		<li><p class="q">近年、民間企業による宇宙開発・利用が活発化し、新たな産業として注目を集めている。人工衛星の打ち上げや運用、宇宙観光、宇宙での製造など、様々な事業展開が行われているが、このような民間企業による商業目的の宇宙関連事業を総称して何と呼ぶか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">宇宙ビジネス</li>
+				<li>スペースプログラム</li>
+				<li>宇宙開発</li>
+				<li>アストロノミー</li>
+			</ol>
+			<p class="e">5章 問題8</p>
+		</li>
+		<li><p class="q">企業の業務効率化のために、人間が行うキーボード操作やマウス操作などの定型的なパソコン操作をソフトウェアのロボットにより自動化する技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>BPR（Business Process Reengineering）</li>
+				<li>AI（Artificial Intelligence）</li>
+				<li class="c">RPA（Robotic Process Automation）</li>
+				<li>BPO（Business Process Outsourcing）</li>
+			</ol>
+			<p class="e">5章 問題9</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			【A】は、Amazonが開発した音声アシスタント技術であり、ユーザーが自然言語を用いて音声で問い合わせを行ったり、様々なスマートデバイスを操作したりすることができる。日常生活をより便利にするためのツールとして、スマートスピーカーをはじめとする多くのデバイスに搭載されている。</p>
+			<ol class="sa">
+				<li>Google Home</li>
+				<li>Siri</li>
+				<li class="c">Amazon Alexa</li>
+				<li>Cortana</li>
+			</ol>
+			<p class="e">5章 問題10</p>
+		</li>
+		<li><p class="q">AIを活用したデジタルアート生成サービスが注目を集めている。テキストプロンプトから高品質なアート作品を生成でき、写実的な画像からアニメ調まで幅広い表現が可能で、Discord上で利用できるAIアート生成ツールとして最も知られているものはどれか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Stable Diffusion</li>
+				<li>DALL-E 2</li>
+				<li>Dream Studio</li>
+				<li class="c">Midjourney</li>
+			</ol>
+			<p class="e">5章 問題11</p>
+		</li>
+		<li><p class="q">API Gatewayサービスに関する以下の記述のうち、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>API Gatewayサービスは、APIのリクエストを直接データベースに送信する役割を持つサービスです</li>
+				<li>API Gatewayサービスは、APIのセキュリティを向上させるために、ユーザー認証を行わないサービスです</li>
+				<li class="c">API Gatewayサービスは、クライアントとバックエンドサービスの間でリクエストの管理やルーティングを行う中心的な役割を持つサービスです</li>
+				<li>API Gatewayサービスは、APIのレスポンスのみを管理し、リクエストは直接バックエンドに送信します</li>
+			</ol>
+			<p class="e">5章 問題12</p>
+		</li>
+		<li><p class="q">シェアリングエコノミーの代表的なサービスとして、個人が所有する空き部屋やマンション等を宿泊施設として貸し出すことができるプラットフォームを提供している企業として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Uber</li>
+				<li>WeWork</li>
+				<li>Mercari</li>
+				<li class="c">Airbnb</li>
+			</ol>
+			<p class="e">5章 問題13</p>
+		</li>
+		<li><p class="q">IoTデバイスから収集したデータの保存、分析、可視化などの機能を提供し、デバイス管理やアプリケーション開発環境を含む統合的なサービス基盤として、企業のIoTシステム構築を支援するクラウドベースのサービスを何というか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>クラウドコンピューティング</li>
+				<li class="c">IoTプラットフォームサービス</li>
+				<li>ビッグデータ分析システム</li>
+				<li>センサーネットワークシステム</li>
+			</ol>
+			<p class="e">5章 問題14</p>
+		</li>
+		<li><p class="q">暗号資産（仮想通貨）の代表的な存在であるビットコインに次ぐ時価総額を持ち、スマートコントラクト機能を実装した最初のブロックチェーンプラットフォームとして知られ、分散型アプリケーション（DApps）の開発基盤として広く利用されているものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">イーサリアム</li>
+				<li>リップル</li>
+				<li>ライトコイン</li>
+				<li>ドージコイン</li>
+			</ol>
+			<p class="e">5章 問題15</p>
+		</li>
+		<li><p class="q">UBERについての説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>UBERは、交通インフラを提供するために独自の公共交通手段を運営している企業です</li>
+				<li class="c">UBERは、顧客と運転手をマッチングさせることで、移動サービスを提供するライドシェアリングプラットフォームです</li>
+				<li>UBERは、専用車両を持つことで迅速に配車サービスを行うことを目的としたタクシー会社です</li>
+				<li>UBERは、地元のタクシー会社と提携し、全国一律で料金を提供する予約システムを運営しています</li>
+			</ol>
+			<p class="e">5章 問題16</p>
+		</li>
+		<li><p class="q">以下の文章について、最も適切な選択肢を選んでください。<br>
+			UBERは、【A】を提供する企業であり、スマートフォンアプリを通じて乗客と運転手をマッチングし、効率的な移動手段を提供している。</p>
+			<ol class="sa">
+				<li class="c">ライドシェアリングサービス</li>
+				<li>フィットネスアプリ</li>
+				<li>電子書籍プラットフォーム</li>
+				<li>オンライン学習サービス</li>
+			</ol>
+			<p class="e">5章 問題17</p>
+		</li>
+		<li><p class="q">現在、世界各国で検討が進められているデジタル通貨の中で、中央銀行が発行するデジタル通貨についての説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ビットコイン</li>
+				<li class="c">CBDC（Central Bank Digital Currency）</li>
+				<li>ステーブルコイン</li>
+				<li>NFT（Non-Fungible Token）</li>
+			</ol>
+			<p class="e">5章 問題18</p>
+		</li>
+		<li><p class="q">AIツール「Midjourney」に関する説明として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Midjourneyはレポート作成に特化したAIツールであり、データ分析とビジュアル化に優れた機能を持つ</li>
+				<li class="c">MidjourneyはAIを活用してユーザーが入力したテキスト指示に基づいて絵を生成するアートツール</li>
+				<li>Midjourneyは写真の編集に特化したソフトウェアであり、画像の解像度を高めるために使用される</li>
+				<li>Midjourneyは音楽の作曲に特化したAIツールであり、様々なジャンルの楽曲を生成する</li>
+			</ol>
+			<p class="e">5章 問題19</p>
+		</li>
+		<li><p class="q">スマートフォンアプリを通じて、飲食店の料理を近隣の利用者に配達するサービスを提供するプラットフォームで、新型コロナウイルス感染症の流行により急速に普及し、飲食店の新たな販路として注目されているものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Airbnb</li>
+				<li>Amazon Prime</li>
+				<li class="c">UberEats</li>
+				<li>PayPay</li>
+			</ol>
+			<p class="e">5章 問題20</p>
+		</li>
+		<li><p class="q">銀行による「オープンAPI」について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>オープンAPIは、銀行内部でのみ利用されるインターフェースで、外部とデータを共有することはできません</li>
+				<li>オープンAPIは、銀行が内部データを非公開のまま保護するための技術であり、APIの利用には銀行の許可が必要です</li>
+				<li>オープンAPIは、銀行が全ての顧客情報を公開する技術であり、プライバシー保護のために利用は制限されています</li>
+				<li class="c">オープンAPIは、銀行が外部の開発者やサービスプロバイダに対して一定のデータや機能を提供するためのインターフェースです</li>
+			</ol>
+			<p class="e">5章 問題21</p>
+		</li>
+		<li><p class="q">ITを活用した革新的な金融サービスのことを指し、従来の金融機関では提供が難しかった利便性の高いサービスを実現する技術やビジネスモデルについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">フィンテックサービス</li>
+				<li>オンラインバンキング</li>
+				<li>電子決済システム</li>
+				<li>デジタルバンク</li>
+			</ol>
+			<p class="e">5章 問題22</p>
+		</li>
+		<li><p class="q">移動手段として、スマートフォンのアプリケーションを通じて、利用者の現在地から目的地までの移動を、必要な時に必要なだけ配車を要求できるサービスのことを何というか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">オンデマンド配車サービス</li>
+				<li>路線バスサービス</li>
+				<li>レンタカーサービス</li>
+				<li>カーシェアリングサービス</li>
+			</ol>
+			<p class="e">5章 問題23</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			組込型金融とは、【A】を金融サービスに統合し、ユーザーが普段利用するサービス内でシームレスに銀行業務や支払い、融資などの金融機能を利用できる仕組みである。これにより、ユーザーはわざわざ別のアプリやウェブサイトにアクセスすることなく、必要な金融機能を直接利用できる。</p>
+			<ol class="sa">
+				<li>ブロックチェーン技術</li>
+				<li class="c">金融機能</li>
+				<li>AIによる予測分析</li>
+				<li>IoTデバイス</li>
+			</ol>
+			<p class="e">5章 問題24</p>
+		</li>
+		<li><p class="q">情報銀行の役割として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>情報銀行は、金融資産を管理し、投資先を選定する機関であり、個人の金融情報の安全性を高める役割を持つ</li>
+				<li>情報銀行は、中央政府が運営するデータセンターであり、国民の個人情報を集中管理し保護する役割を持つ</li>
+				<li class="c">情報銀行は、個人が自らの情報を管理し、第三者に提供する際の窓口となる機関であり、情報の取引を促進する役割を持つ</li>
+				<li>情報銀行は、物理的な銀行に預けられた資産情報を保管し、金融市場の効率を高める役割を持つ</li>
+			</ol>
+			<p class="e">5章 問題25</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			【A】は、医師と患者が物理的に離れた場所にいても、インターネットを介して診察や相談ができる仕組みです。この技術は、患者が自宅にいながら医療サービスを受けることができ、特に遠方に住む患者や移動が困難な患者にとって有益です。</p>
+			<ol class="sa">
+				<li>テレメディシン</li>
+				<li class="c">オンライン診療システム</li>
+				<li>遠隔教育プラットフォーム</li>
+				<li>バーチャルリアリティ</li>
+			</ol>
+			<p class="e">5章 問題26</p>
+		</li>
+		<li><p class="q">企業のマーケティング活動やビジネス戦略の立案を支援するために、ヤフーが提供しているビッグデータ分析サービスで、Yahoo! JAPANの利用者データと企業が保有する自社データを掛け合わせて分析できるプラットフォームとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Yahoo!プレミアム</li>
+				<li>Yahoo!ビジネスマネージャー</li>
+				<li class="c">DATA FOREST</li>
+				<li>Yahoo!インサイト</li>
+			</ol>
+			<p class="e">5章 問題27</p>
+		</li>
+		<li><p class="q">RPA業務改革サービスに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>RPA業務改革サービスは、最新のAI技術を活用して、組織のITインフラを全面的に再構築することを目的としています</li>
+				<li class="c">RPA業務改革サービスは、ソフトウェアのロボットを利用して、定型的な業務プロセスを自動化し、効率を向上させることを目的としています</li>
+				<li>RPA業務改革サービスは、企業の戦略立案プロセスを自動化し、意思決定を加速させることを目的としています</li>
+				<li>RPA業務改革サービスは、企業の人的資源管理を完全に自動化し、すべての業務を機械が行うことを目的としています</li>
+			</ol>
+			<p class="e">5章 問題28</p>
+		</li>
+		<li><p class="q">企業のシステム開発において、外部からのアクセスを一元的に管理し、認証、認可、トラフィック制御、APIのバージョン管理などの機能を提供する、クラウドベースのサービスについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ロードバランサー</li>
+				<li>リバースプロキシ</li>
+				<li class="c">API Gatewayサービス</li>
+				<li>WAF</li>
+			</ol>
+			<p class="e">5章 問題29</p>
+		</li>
+		<li><p class="q">RPA業務改革サービスは、企業内の【A】業務を自動化するための技術である。これにより、業務効率の向上や人的ミスの削減が期待できる。RPAは特にどのような作業に適していると考えられるか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">定型的な反復作業</li>
+				<li>創造的なデザイン作業</li>
+				<li>チームビルディングのための対面コミュニケーション</li>
+				<li>戦略的な意思決定のプロセス</li>
+			</ol>
+			<p class="e">5章 問題30</p>
+		</li>
+		<li><p class="q">ロボットタクシーの説明として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ロボットタクシーは、自動運転技術を利用し、人間のドライバーを必要とせず、指定された目的地まで乗客を運ぶことができるサービスです</li>
+				<li>ロボットタクシーは、AIを活用して運営されるため、常に人間の監視が必要で、ドライバーが運転をサポートします</li>
+				<li>ロボットタクシーは、遠隔地からオペレーターが操作することにより、安全に運行される無人タクシーサービスです</li>
+				<li>ロボットタクシーは、特定のルートのみを走行することができ、柔軟なルート選択はできません</li>
+			</ol>
+			<p class="e">5章 問題31</p>
+		</li>
+		<li><p class="q">以下の選択肢から、見守りサービスに最も関連するものを選べ。<br>
+			見守りサービスは、【A】を利用して、高齢者や子どもなどの動向や安全を見守るサービスとして利用されています。</p>
+			<ol class="sa">
+				<li>ビッグデータ解析</li>
+				<li>AIチャットボット</li>
+				<li class="c">センサー技術</li>
+				<li>バーチャルリアリティ</li>
+			</ol>
+			<p class="e">5章 問題32</p>
+		</li>
+		<li><p class="q">自動運転技術を活用して、乗客を目的地まで運ぶ無人の配車サービスのことを指す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ロボットタクシー</li>
+				<li>自動運転バス</li>
+				<li>オートパイロット</li>
+				<li>スマートドライブ</li>
+			</ol>
+			<p class="e">5章 問題33</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>6.IT機器(道具としてのIT)</h2>
+	<div>
+	<ol>
+		<li><p class="q">Google フォトの機能について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Google フォトは、ユーザーがアップロードした写真を友達だけが閲覧できるように制限するアプリである</li>
+				<li class="c">Google フォトは、写真や動画をオンラインストレージに保存するサービスであり、AIを用いて自動で写真を分類したり検索する機能がある</li>
+				<li>Google フォトは、主に写真の編集に特化したアプリで、クラウドに写真を保存することはできない</li>
+				<li>Google フォトは、ユーザーのデバイスにある写真を定期的に自動削除して、ストレージの空き容量を増やす機能がある</li>
+			</ol>
+			<p class="e">6章 問題1</p>
+		</li>
+		<li><p class="q">Cloud BigTableに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Cloud BigTableは、Google Cloud上のオープンソースのリレーショナルデータベースである</li>
+				<li>Cloud BigTableは、データの構造化と管理を目的としたオープンソースのドキュメントデータベースである</li>
+				<li>Cloud BigTableは、分散されたキーとバリューのストアを提供するオブジェクトストレージサービスである</li>
+				<li class="c">Cloud BigTableは、大規模なデータを低レイテンシで処理できる分散型のNoSQLデータベースサービスである</li>
+			</ol>
+			<p class="e">6章 問題2</p>
+		</li>
+		<li><p class="q">ピクセル・ビジュアル・コア(Pixel Visual Core)について最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ピクセル・ビジュアル・コアは、Googleが開発したクラウドベースのAIサービスであり、画像認識を支援するためのものである</li>
+				<li class="c">ピクセル・ビジュアル・コアは、Googleが開発したカスタムプロセッサーであり、画像処理能力を向上させるためにスマートフォンに搭載されている</li>
+				<li>ピクセル・ビジュアル・コアは、Appleが開発した独自のカメラ技術であり、iPhoneの顔認識機能に特化している</li>
+				<li>ピクセル・ビジュアル・コアは、Googleが開発したウェアラブルデバイスであり、拡張現実(AR)をサポートするものである</li>
+			</ol>
+			<p class="e">6章 問題3</p>
+		</li>
+		<li><p class="q">Slackの特徴について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">Slackは、チーム内でのコミュニケーションを円滑に行うためのクラウドベースのメッセージングアプリケーションで、チャンネルを作成してトピックごとに会話を整理できます</li>
+				<li>Slackは、データ分析を行うためのソフトウェアツールで、機械学習モデルのトレーニングに特化しています</li>
+				<li>Slackは、ビデオ編集を行うためのツールであり、動画のエフェクトやトランジションを追加することが得意です</li>
+				<li>Slackは、プロジェクト管理を専用に行うアプリケーションで、ガントチャートの作成が主な機能です</li>
+			</ol>
+			<p class="e">6章 問題4</p>
+		</li>
+		<li><p class="q">2020年6月に運用を開始し、2020年11月のスーパーコンピュータランキングTOP500で世界第1位を獲得した、理化学研究所と富士通が共同開発したスーパーコンピュータの名称として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>地球シミュレータ</li>
+				<li>京（けい）</li>
+				<li>ABCI</li>
+				<li class="c">富岳（ふがく）</li>
+			</ol>
+			<p class="e">6章 問題5</p>
+		</li>
+		<li><p class="q">Amazon Webサービス（AWS）について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Amazon Webサービスは、主に電子書籍の販売プラットフォームである</li>
+				<li class="c">Amazon Webサービスは、クラウドコンピューティングサービスを提供し、データストレージや計算能力のオンデマンド供給を可能にするプラットフォーム</li>
+				<li>Amazon Webサービスは、インターネットマーケティング専用のプラットフォームである</li>
+				<li>Amazon Webサービスは、ソーシャルメディアサイトの運営を行うためのサービスである</li>
+			</ol>
+			<p class="e">6章 問題6</p>
+		</li>
+		<li><p class="q">Box(ボックス)という技術に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Boxは、暗号化技術を用いずにデータをクラウドに保存する方法である</li>
+				<li>Boxは、主にクラウド上でのプロジェクト管理に特化したソフトウェアである</li>
+				<li>Boxは、データをクラウドドライブに保存せず、ローカルデバイスにのみ保存する技術である</li>
+				<li class="c">Boxは、クラウドストレージサービスであり、データの共有とコラボレーションを実現するプラットフォームである</li>
+			</ol>
+			<p class="e">6章 問題7</p>
+		</li>
+		<li><p class="q">Dockerに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Dockerは、仮想マシンを用いてアプリケーションを隔離する技術である</li>
+				<li class="c">Dockerは、コンテナを使用してアプリケーションの実行環境を軽量にパッケージ化する技術である</li>
+				<li>Dockerは、ハードウェアレベルでの仮想化技術の一つである</li>
+				<li>Dockerは、クラウド上でのみ動作する仮想化プラットフォームである</li>
+			</ol>
+			<p class="e">6章 問題8</p>
+		</li>
+		<li><p class="q">IBM Watsonに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>IBM Watsonは、主にクラウドストレージサービスを提供するために開発されたAIプラットフォームである</li>
+				<li>IBM Watsonは、データベースの管理を自動化するために設計されたソフトウェアである</li>
+				<li class="c">IBM Watsonは、自然言語処理と機械学習を活用したAIプラットフォームであり、様々な業界での応用が可能な技術である</li>
+				<li>IBM Watsonは、主に画像認識の機能を提供するAIプラットフォームである</li>
+			</ol>
+			<p class="e">6章 問題9</p>
+		</li>
+		<li><p class="q">コンピュータの演算処理速度を表す単位としてFLOPS（フロップス）が使用されており、1秒間に1018回（100京回）の浮動小数点演算を実行できるスーパーコンピュータを指す用語として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ペタスケールスパコン</li>
+				<li class="c">エクサスケールスパコン</li>
+				<li>テラスケールスパコン</li>
+				<li>ゼタスケールスパコン</li>
+			</ol>
+			<p class="e">6章 問題10</p>
+		</li>
+		<li><p class="q">オープンソースソフトウェアについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">オープンソースソフトウェアは、ソースコードが公開されており、誰でも使用、変更、再配布できるソフトウェアです</li>
+				<li>オープンソースソフトウェアは、商用ソフトウェアと同様に、ソースコードは公開されず、使用には購入が必要です</li>
+				<li>オープンソースソフトウェアは、個人だけが使用可能で、企業での使用は制限されています</li>
+				<li>オープンソースソフトウェアは、無料で配布されていますが、ソースコードの変更や再配布は許可されていません</li>
+			</ol>
+			<p class="e">6章 問題11</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も適切な言葉を選べ。<br>
+			【A】は、Googleが提供するクラウドベースの機械学習プラットフォームであり、開発者が簡単に機械学習モデルを構築、トレーニング、デプロイすることを可能にするサービスです。このプラットフォームは、学習データの管理やモデルの評価、そして高度な分析を行うためのツールを提供しています。</p>
+			<ol class="sa">
+				<li>Google Compute Engine</li>
+				<li>Firebase</li>
+				<li class="c">Google Cloud Machine Learning</li>
+				<li>Google Sheets</li>
+			</ol>
+			<p class="e">6章 問題12</p>
+		</li>
+		<li><p class="q">音声認識、自然言語処理、コンピュータービジョン、音声合成などのAI機能を統合し、カスタマイズ可能なマルチモーダルな対話型AIアプリケーションを構築するためのエンドツーエンドフレームワークとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>TensorFlow</li>
+				<li>PyTorch</li>
+				<li class="c">NVIDIA Jarvis</li>
+				<li>OpenAI GPT-3</li>
+			</ol>
+			<p class="e">6章 問題13</p>
+		</li>
+		<li><p class="q">マイクロソフトが提供するローコード開発プラットフォームの一つで、プログラミングの専門知識がなくても、ドラッグ&ドロップのような直感的な操作でビジネスアプリケーションを作成できるツールとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Power BI</li>
+				<li class="c">Power Apps</li>
+				<li>Power Automate</li>
+				<li>Power Virtual Agents</li>
+			</ol>
+			<p class="e">6章 問題14</p>
+		</li>
+		<li><p class="q">NoSQLデータベースの一つで、AWSが提供する完全マネージド型のサービスとして知られている。高い可用性とスケーラビリティを持ち、キーバリュー型とドキュメント型のデータモデルをサポートする、シンプルで柔軟なデータベースサービスとして最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Amazon RDS</li>
+				<li>Amazon Redshift</li>
+				<li>Amazon Neptune</li>
+				<li class="c">Amazon DynamoDB</li>
+			</ol>
+			<p class="e">6章 問題15</p>
+		</li>
+		<li><p class="q">Google Cloudが提供する完全マネージド型の高性能NoSQLデータベースサービスについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Cloud Storage</li>
+				<li>Cloud Spanner</li>
+				<li>Cloud SQL</li>
+				<li class="c">Cloud BigTable</li>
+			</ol>
+			<p class="e">6章 問題16</p>
+		</li>
+		<li><p class="q">スマートフォンにおける画像処理を高速化・効率化するために、Googleが開発した専用のプロセッサで、機械学習を用いた画像処理やHDR+処理などを高速に実行できる画像処理プロセッサについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ピクセル・ビジュアル・コア(Pixel Visual Core)</li>
+				<li>スナップドラゴン・イメージ・プロセッサ</li>
+				<li>ニューラル・エンジン</li>
+				<li>グラフィックス・プロセッシング・ユニット(GPU)</li>
+			</ol>
+			<p class="e">6章 問題17</p>
+		</li>
+		<li><p class="q">Power Appsに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">Power Appsは、コーディング不要でアプリを作成できるプラットフォームであり、業務プロセスを効率化するために利用される</li>
+				<li>Power Appsは、主に複雑なプログラミングを必要とするプロフェッショナル向けの開発プラットフォームである</li>
+				<li>Power Appsは、データ分析専用のツールであり、アプリケーション開発には使用されない</li>
+				<li>Power Appsは、マイクロソフトが提供するクラウドストレージサービスの一部である</li>
+			</ol>
+			<p class="e">6章 問題18</p>
+		</li>
+		<li><p class="q">量子コンピュータの中でも、量子アニーリング方式を採用し、組み合わせ最適化問題を高速に解くことができる商用量子コンピュータとして知られているものについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>IBM Q System One</li>
+				<li>Google Sycamore</li>
+				<li class="c">D-Wave 2000Q</li>
+				<li>Quantum Brilliance</li>
+			</ol>
+			<p class="e">6章 問題19</p>
+		</li>
+		<li><p class="q">コンテナ型の仮想化技術として知られ、アプリケーションとその実行に必要な環境を一つのパッケージとして管理し、異なる環境でも同じように動作させることができる技術として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>VMware</li>
+				<li>Kubernetes</li>
+				<li class="c">Docker</li>
+				<li>Vagrant</li>
+			</ol>
+			<p class="e">6章 問題20</p>
+		</li>
+		<li><p class="q">2024年2月、マイクロソフトが発表したAI特化型のスーパーコンピュータの新プロジェクトについて、その名称として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Azure Quantum Elements</li>
+				<li>Azure OpenAI Service</li>
+				<li>Azure Machine Learning</li>
+				<li class="c">Azure Cobalt</li>
+			</ol>
+			<p class="e">6章 問題21</p>
+		</li>
+		<li><p class="q">ある企業がバーチャル空間上でデジタルツインを構築し、製品の設計から製造までをシミュレーションしたいと考えている。複数の3DCGソフトウェアとの互換性があり、リアルタイムでの3D協調設計が可能なプラットフォームとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Unity</li>
+				<li>Unreal Engine</li>
+				<li class="c">NVIDIA OmniverseTM</li>
+				<li>AutoCAD</li>
+			</ol>
+			<p class="e">6章 問題22</p>
+		</li>
+		<li><p class="q">ソフトウェアの開発・利用において、プログラムのソースコードを無償で公開し、誰でも自由に改変・再配布できる形態のソフトウェアについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>フリーウェア</li>
+				<li>シェアウェア</li>
+				<li class="c">FOSS(Free Open Source Software)</li>
+				<li>プロプライエタリソフトウェア</li>
+			</ol>
+			<p class="e">6章 問題23</p>
+		</li>
+		<li><p class="q">Slack（スラック）の主な機能として最も適切な選択肢を選べ。<br>
+			Slackは、企業やチームが【A】するためのプラットフォームです。</p>
+			<ol class="sa">
+				<li class="c">チャットベースでコミュニケーション</li>
+				<li>ウェブサイトを構築</li>
+				<li>携帯アプリの開発</li>
+				<li>電子メールの送受信</li>
+			</ol>
+			<p class="e">6章 問題24</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選びなさい。<br>
+			【A】は、複数の言語間で文章や単語を変換するためのオンラインサービスであり、日常的なコミュニケーションやビジネスにおいて非常に役立つツールです。無料で利用でき、様々なプラットフォームでアクセス可能なため、多くのユーザーに支持されています。</p>
+			<ol class="sa">
+				<li>音声認識</li>
+				<li>画像編集ソフト</li>
+				<li>地図アプリ</li>
+				<li class="c">google 翻訳</li>
+			</ol>
+			<p class="e">6章 問題25</p>
+		</li>
+		<li><p class="q">スマートホームデバイスの一つとして、7インチのディスプレイを搭載し、音声アシスタントのGoogle アシスタントと連携して、天気予報の確認や音楽再生、スマート家電の操作などができる、Googleが開発したスマートディスプレイについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Google Home Mini</li>
+				<li>Google Home Max</li>
+				<li>Nest Audio</li>
+				<li class="c">Google Nest Hub</li>
+			</ol>
+			<p class="e">6章 問題26</p>
+		</li>
+		<li><p class="q">データ可視化ツールの一つであるTableauについて最も適切な選択肢を選べ。<br>
+			Tableauは、ユーザーがデータを迅速に理解し、視覚的に表現できるように設計されたツールで、【A】を容易に作成することができる。</p>
+			<ol class="sa">
+				<li>テキストエディタ</li>
+				<li>プレゼンテーション資料</li>
+				<li class="c">インタラクティブなダッシュボード</li>
+				<li>バックアップソフトウェア</li>
+			</ol>
+			<p class="e">6章 問題27</p>
+		</li>
+		<li><p class="q">量子コンピュータ「IBM Q System One」に関して、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>「IBM Q System One」はクラシックコンピュータの一種であり、大規模データ解析向けに設計されている</li>
+				<li>「IBM Q System One」は量子コンピュータであり、主に暗号通貨のマイニングに特化したシステムである</li>
+				<li>「IBM Q System One」はハードウェアのなかで、量子トンネル効果を排除するために使われるデバイスである</li>
+				<li class="c">「IBM Q System One」は量子コンピュータであり、量子ビット（キュービット）を用いて従来のコンピュータでは難しい計算を実現する</li>
+			</ol>
+			<p class="e">6章 問題28</p>
+		</li>
+		<li><p class="q">国産スパコン「富岳」に関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>「富岳」は、主に気象予測の分野でのみ使用されるスーパーコンピュータである</li>
+				<li>「富岳」は、製薬業界で開発された機械学習専用のスーパーコンピュータである</li>
+				<li>「富岳」は、オープンソースのソフトウェアのみを実行することを目的としたスーパーコンピュータである</li>
+				<li class="c">「富岳」は、幅広い科学技術計算や産業応用のために開発された、日本のスーパーコンピュータである</li>
+			</ol>
+			<p class="e">6章 問題29</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>7.ロボットとスマートマシーン</h2>
+	<div>
+	<ol>
+		<li><p class="q">次世代の蓄電池技術として注目されており、現在主流のリチウムイオン電池の課題である発火リスクを解決し、高いエネルギー密度と安全性を実現できる可能性がある技術として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">全固体電池</li>
+				<li>ニッケル水素電池</li>
+				<li>鉛蓄電池</li>
+				<li>リチウムポリマー電池</li>
+			</ol>
+			<p class="e">7章 問題1</p>
+		</li>
+		<li><p class="q">自動運転技術の発展段階を示すレベル分類において、すべての運転タスクをシステムが担い、人間が全く関与する必要のない完全自動運転のレベルとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">レベル5</li>
+				<li>レベル4</li>
+				<li>レベル3</li>
+				<li>レベル2</li>
+			</ol>
+			<p class="e">7章 問題2</p>
+		</li>
+		<li><p class="q">人間の身体の動きや手の動作を使って、コンピュータやデバイスを操作する入力方式のことを指す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>モーションキャプチャ</li>
+				<li>フィジカルインターフェース</li>
+				<li class="c">ジェスチャーインターフェース</li>
+				<li>タッチインターフェース</li>
+			</ol>
+			<p class="e">7章 問題3</p>
+		</li>
+		<li><p class="q">OTA（オーバー・ジ・エア）について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>OTAは、デバイスのハードウェアを遠隔で制御するための技術を指します</li>
+				<li class="c">OTAは、ソフトウェアやファームウェアの更新をインターネット経由でデバイスに送信し、遠隔でアップデートを行う技術です</li>
+				<li>OTAは、インターネット接続を必要としないため、安全性が高いとされています</li>
+				<li>OTAは、デバイスを物理的に接続してデータを転送するための手法です</li>
+			</ol>
+			<p class="e">7章 問題4</p>
+		</li>
+		<li><p class="q">商用ドローン運用における一般的なルールに関して、最も適切な選択肢を選べ。<br>
+			商用ドローンを使用するためには、【A】が必要とされており、運用者は法律に従って飛行させる義務があります。</p>
+			<ol class="sa">
+				<li>オンライン登録</li>
+				<li>特別な免許証</li>
+				<li class="c">適切な許可</li>
+				<li>定期的な整備</li>
+			</ol>
+			<p class="e">7章 問題5</p>
+		</li>
+		<li><p class="q">製造業や物流業などの産業分野で、人間の作業を支援・代替し、生産性向上や労働力不足の解消に貢献する知能化された機械やロボットについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>スマートファクトリー</li>
+				<li class="c">スマートマシーン</li>
+				<li>インダストリアルIoT</li>
+				<li>自動搬送機</li>
+			</ol>
+			<p class="e">7章 問題6</p>
+		</li>
+		<li><p class="q">顔認証技術について最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>顔認証技術は、個人の身分証明書をスキャンしてデジタル化するための技術です</li>
+				<li class="c">顔認証技術は、個人の顔の特徴を解析して本人確認を行う技術で、さまざまなセキュリティ用途やデバイスの認証に利用されています</li>
+				<li>顔認証技術は、言語を解析して感情を判断する技術です</li>
+				<li>顔認証技術は、個人の指紋を分析し、認証を行うための技術です</li>
+			</ol>
+			<p class="e">7章 問題7</p>
+		</li>
+		<li><p class="q">自動運転の技術レベルについて、米国自動車技術会（SAE）によって定義された6段階の分類において、システムが全ての運転を実施し、システムの作動中は乗員が運転に関与する必要がないとされる最初の段階を、最も適切な選択肢から選べ。</p>
+			<ol class="sa">
+				<li>レベル2（部分運転自動化）</li>
+				<li>レベル3（条件付運転自動化）</li>
+				<li class="c">レベル4（高度運転自動化）</li>
+				<li>レベル5（完全運転自動化）</li>
+			</ol>
+			<p class="e">7章 問題8</p>
+		</li>
+		<li><p class="q">アバターロボットの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>アバターロボットは、完全に自律して動くロボットであり、人間の指示を必要としません</li>
+				<li class="c">アバターロボットは、人間が遠隔から操作して動かすことができるロボットであり、分身のように使うことができます</li>
+				<li>アバターロボットは、家庭内でのみ使用することを目的として設計されています</li>
+				<li>アバターロボットは、工業生産ラインでの作業に特化したロボットです</li>
+			</ol>
+			<p class="e">7章 問題9</p>
+		</li>
+		<li><p class="q">次のうち、全固体電池に関する記述として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>全固体電池は、液体電解質を使用するリチウムイオン電池の一種である</li>
+				<li class="c">全固体電池は、固体電解質を使用し、液体電解質を必要としない次世代の電池技術である</li>
+				<li>全固体電池は、伝統的な鉛蓄電池の一種であり、主に自動車用として使用される</li>
+				<li>全固体電池は、太陽電池の一種であり、太陽光をエネルギーとして直接電力に変換する</li>
+			</ol>
+			<p class="e">7章 問題10</p>
+		</li>
+		<li><p class="q">ソフトウェアロボットの特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ソフトウェアロボットは、人間が行う定型業務を自動化するためのソフトウェアで、ルールに基づいてタスクを実行します</li>
+				<li>ソフトウェアロボットは、物理的なロボットとして工場での組立作業を行います</li>
+				<li>ソフトウェアロボットは、人工知能を使って自律的に判断し、クリエイティブな作業を行います</li>
+				<li>ソフトウェアロボットは、インターネット上のデータを収集するためのボットで、情報探索を専門とします</li>
+			</ol>
+			<p class="e">7章 問題11</p>
+		</li>
+		<li><p class="q">自律モバイル・ロボットの特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>自律モバイル・ロボットは、必ず遠隔操作によって動作し、プログラムに従って自動でタスクを遂行することはできない</li>
+				<li>自律モバイル・ロボットは、移動することはできず、固定された位置でのみ作業を行う</li>
+				<li class="c">自律モバイル・ロボットは、環境を認識し、自律的に移動と作業を行う能力を持つ</li>
+				<li>自律モバイル・ロボットは、単純なリモコン操作によってのみ動作し、複雑なタスクをこなすことはできない</li>
+			</ol>
+			<p class="e">7章 問題12</p>
+		</li>
+		<li><p class="q">完全自動運転の説明として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>完全自動運転車は常に人間の運転者が必要で、緊急時にはハンドルを握らなければならない</li>
+				<li>完全自動運転車は特定の場所でのみ動作し、他の地域では手動運転が必要である</li>
+				<li class="c">完全自動運転車は人間の介入なしで全ての運転操作を自動で行うことができる</li>
+				<li>完全自動運転車は運転支援機能を持ち、運転者の負担を軽減する技術である</li>
+			</ol>
+			<p class="e">7章 問題13</p>
+		</li>
+		<li><p class="q">製造業のデジタル化において重要な役割を果たす技術の一つとして、金属粉末を積層して立体物を造形する3Dプリンティング技術がある。以下の選択肢の中から、この技術の一般的な呼び方として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>FDM（熱溶解積層方式）</li>
+				<li class="c">金属3Dプリンター</li>
+				<li>光造形方式</li>
+				<li>インクジェット方式</li>
+			</ol>
+			<p class="e">7章 問題14</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			【A】は、ワイヤレス通信を通じてソフトウェアのアップデートや設定の変更を行う技術で、主にスマートフォンやIoTデバイスで利用されています。これにより、物理的な接続なしに最新のソフトウェアや機能が提供されるため、デバイスの利便性とセキュリティの向上が可能となります。</p>
+			<ol class="sa">
+				<li>NFC（近距離無線通信）</li>
+				<li class="c">OTA(オーバー・ジ・エア)</li>
+				<li>Wi-Fiダイレクト</li>
+				<li>Zigbee</li>
+			</ol>
+			<p class="e">7章 問題15</p>
+		</li>
+		<li><p class="q">空飛ぶクルマの特徴として最も適切なものを選べ。</p>
+			<ol class="sa">
+				<li>空飛ぶクルマは地上交通を完全に置き換えることを目的として設計されており、都市部の交通渋滞を廃止することを可能にします</li>
+				<li class="c">空飛ぶクルマは、垂直離着陸が可能であり、都市部の交通渋滞を緩和するために設計されています</li>
+				<li>空飛ぶクルマは、既存の航空機と同様の滑走路を必要とし、長距離飛行を可能にするために設計されたものです</li>
+				<li>空飛ぶクルマは、船舶のように水上を移動する能力を持ち、水上都市での交通手段として利用されます</li>
+			</ol>
+			<p class="e">7章 問題16</p>
+		</li>
+		<li><p class="q">海中探査ロボットに関連する技術の中で、海底の地形や生態系の詳細な観察を行うために特に重要な機能はどれか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>衛星通信能力</li>
+				<li>空気抵抗削減技術</li>
+				<li>高精度のGPS追跡機能</li>
+				<li class="c">高解像度のカメラとセンサー</li>
+			</ol>
+			<p class="e">7章 問題17</p>
+		</li>
+		<li><p class="q">以下の記述の中で、金属3Dプリンターに関して最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>金属3Dプリンターは、プラスチック素材を用いて迅速に試作品を作成する技術であり、主に自動車部品の製造に使用されます</li>
+				<li>金属3Dプリンターは、レーザーを用いて金属粉末を焼結させて部品を製造する技術であり、複雑な形状の部品作成が可能です</li>
+				<li>金属3Dプリンターは、金属シートを積み重ねて接着する技術であり、主にジュエリーの製作に利用されます</li>
+				<li class="c">金属3Dプリンターは、金属粉末をレーザーで溶融して層状に積み重ねることで部品を製造する技術であり、多様な産業での部品製作が可能です</li>
+			</ol>
+			<p class="e">7章 問題18</p>
+		</li>
+		<li><p class="q">自律走行車は、特定の技術を利用して運転者なしで安全に交通ルールを守って走行することが可能な車両である。自律走行車の基本的な要素として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>電動パワーステアリング</li>
+				<li class="c">センサーとAI技術</li>
+				<li>カーナビゲーションシステム</li>
+				<li>スマートフォン接続</li>
+			</ol>
+			<p class="e">7章 問題19</p>
+		</li>
+		<li><p class="q">スマートマシーン（B2Bロボット）の特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>スマートマシーンは、すべての業務を完全自動化し、全ての人を代替する能力を持つ機械として設計されています</li>
+				<li>スマートマシーンは、特定の業務に特化した単純作業を実行する機械であり、AIとは無関係です</li>
+				<li class="c">スマートマシーンは、ビジネスプロセスの自動化を支援するAIを搭載した機械で、効率的な業務遂行を可能にします</li>
+				<li>スマートマシーンは、エンターテインメント目的で作成され、主に消費者向けのサービス提供に使われる機械です</li>
+			</ol>
+			<p class="e">7章 問題20</p>
+		</li>
+		<li><p class="q">自動運転ソフトウェアに関して、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>自動運転ソフトウェアは、車両が指定された速度を維持するだけのシステムであり、運転者の介入は常に必要です</li>
+				<li>自動運転ソフトウェアは、車両を自動で駐車する機能のみを提供し、それ以外の運転操作には使われません</li>
+				<li>自動運転ソフトウェアは、単に車両のエンターテイメントシステムと統合され、ナビゲーションや音楽再生を提供するに過ぎません</li>
+				<li class="c">自動運転ソフトウェアは、車両が周囲の環境を認識し、必要に応じて運転操作を自動化する技術を提供します</li>
+			</ol>
+			<p class="e">7章 問題21</p>
+		</li>
+		<li><p class="q">ドローンの商用利用に関する日本の航空法における規制について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>重量に関係なく、すべてのドローンの飛行には許可が必要である</li>
+				<li class="c">200g以上のドローンを飛行させる場合、人口集中地区での飛行には許可が必要である</li>
+				<li>150g以上のドローンを飛行させる場合、すべての地域で飛行許可が必要である</li>
+				<li>500g以上のドローンのみ、夜間飛行時に許可が必要である</li>
+			</ol>
+			<p class="e">7章 問題22</p>
+		</li>
+		<li><p class="q">自動運転車やロボットの周辺環境認識に利用される計測技術として、レーザー光を照射して物体までの距離や形状を3次元的に測定できる技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>RADAR</li>
+				<li class="c">LIDAR</li>
+				<li>SONAR</li>
+				<li>GPS</li>
+			</ol>
+			<p class="e">7章 問題23</p>
+		</li>
+		<li><p class="q">人間の姿形を模して作られ、人間のような動作や振る舞いが可能な機械を指し、人間との自然なコミュニケーションや協働作業を目的として開発されているものを、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">人型ロボット</li>
+				<li>アンドロイド</li>
+				<li>産業用ロボット</li>
+				<li>自律型ロボット</li>
+			</ol>
+			<p class="e">7章 問題24</p>
+		</li>
+		<li><p class="q">ジェスチャーインターフェースとは、ユーザーが特定の動作や手の動きを使用して、デバイスやシステムを制御できる技術のことである。この技術の例として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>バーチャルリアリティヘッドセット</li>
+				<li class="c">タッチレスでの画面操作</li>
+				<li>音声認識による操作</li>
+				<li>スマートフォンのタッチ操作</li>
+			</ol>
+			<p class="e">7章 問題25</p>
+		</li>
+		<li><p class="q">進化したBot(ボット)の主な特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>進化したBotは、基本的な自動応答のみを行い、人間の入力に依存して動作する</li>
+				<li class="c">進化したBotは、人工知能を活用して複雑なタスクを自律的に学習し、実行することができる</li>
+				<li>進化したBotは、メールの送受信に特化しており、会話のやり取りはできない</li>
+				<li>進化したBotは、特定の条件下でのみ動作し、状況に応じた対応は行わない</li>
+			</ol>
+			<p class="e">7章 問題26</p>
+		</li>
+		<li><p class="q">産業用ロボットや生活支援ロボットなど、様々な分野でロボット技術の活用が進んでいる。ロボット技術の3要素として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AI・IoT・クラウド</li>
+				<li class="c">センサ・知能・駆動</li>
+				<li>制御・通信・電源</li>
+				<li>プログラム・ハード・ソフト</li>
+			</ol>
+			<p class="e">7章 問題27</p>
+		</li>
+		<li><p class="q">人間の動作や意識をリモートで再現し、離れた場所でコミュニケーションや作業を可能にする遠隔操作型ロボットについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ヒューマノイドロボット</li>
+				<li class="c">アバターロボット</li>
+				<li>産業用ロボット</li>
+				<li>自律型ロボット</li>
+			</ol>
+			<p class="e">7章 問題28</p>
+		</li>
+		<li><p class="q">水中ドローンに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>水中ドローンは、空中での撮影と同様に、無線通信を利用して遠隔操作できるため、海中での使用には制限がない</li>
+				<li class="c">水中ドローンは、水中での調査や撮影を行うための装置であり、潜水艦のように遠隔操作で動かすことができ、海底の観察や漁業での利用などに役立てられます</li>
+				<li>水中ドローンは、海洋生物の研究に特化した装置であり、他の用途には使用できない</li>
+				<li>水中ドローンは、水中での使用が困難なため、基本的にはプールや水槽の中でしか運用できない</li>
+			</ol>
+			<p class="e">7章 問題29</p>
+		</li>
+		<li><p class="q">業務の自動化・効率化のために、人間の代わりにパソコンの画面上でマウスやキーボードの操作を自動的に実行し、定型的な事務作業をこなすデジタルツールとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AI（人工知能）</li>
+				<li>チャットボット</li>
+				<li class="c">ソフトウェアロボット</li>
+				<li>スクリプト言語</li>
+			</ol>
+			<p class="e">7章 問題30</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			昨今のスマートフォンでは、ロック解除やアプリへのアクセスなどに【A】が多く用いられています。この技術は、ユーザーの顔をカメラで認識し、登録された情報と比較して本人であることを確認します。</p>
+			<ol class="sa">
+				<li>音声認識技術</li>
+				<li>指紋認証技術</li>
+				<li>虹彩認証技術</li>
+				<li class="c">顔認証技術</li>
+			</ol>
+			<p class="e">7章 問題31</p>
+		</li>
+		<li><p class="q">LIDARの技術に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">LIDARは、レーザー光を用いて対象物との距離を計測し、3次元の地形モデルを生成する技術である</li>
+				<li>LIDARは、音波を用いることで対象物との距離を計測し、2次元の画像を生成する技術である</li>
+				<li>LIDARは、マイクロ波を利用して対象物の内部構造を調査する技術である</li>
+				<li>LIDARは、可視光を利用して対象物の色や質感を解析する技術である</li>
+			</ol>
+			<p class="e">7章 問題32</p>
+		</li>
+		<li><p class="q">産業用ロボットの基本的な特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">産業用ロボットは、自動化された機械であり、製造現場での作業効率向上や品質向上のためにプログラム可能な機械です</li>
+				<li>産業用ロボットは、人間と直接対話するために設計されており、カスタマーサービスを主な目的としています</li>
+				<li>産業用ロボットは、家庭での使用を目的とした小型でシンプルな家事代行用のデバイスです</li>
+				<li>産業用ロボットは、農業分野に特化した機械であり、農産物の収穫を目的としています</li>
+			</ol>
+			<p class="e">7章 問題33</p>
+		</li>
+		<li><p class="q">災害救助ロボット（レスキューロボット）の特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">災害救助ロボットは、自律的に危険な環境で作業を行い、人間の安全を確保するための技術が搭載されています</li>
+				<li>災害救助ロボットは、主に自動運転車として使用され、輸送の効率化を目的としています</li>
+				<li>災害救助ロボットは、医療手術のサポートを主な目的とし、精密な作業を得意とします</li>
+				<li>災害救助ロボットは、エンターテインメントや娯楽の分野での利用を目的とし、ユーザーの楽しみを提供します</li>
+			</ol>
+			<p class="e">7章 問題34</p>
+		</li>
+		<li><p class="q">スマートフォンのロック解除やセキュリティゲートでの本人確認など、様々な場面で活用される生体認証の一つで、人の顔の特徴点を抽出・分析し、個人を特定する技術のことを何というか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>虹彩認証</li>
+				<li>指紋認証</li>
+				<li class="c">顔認証技術</li>
+				<li>静脈認証</li>
+			</ol>
+			<p class="e">7章 問題35</p>
+		</li>
+		<li><p class="q">無人航空機の一種で、複数のロータを持ち、GPSやジャイロセンサーなどを搭載し、遠隔操作や自動飛行が可能な機体のことを指す、物流や空撮、点検などで活用が進められている技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>UAV</li>
+				<li>マルチコプター</li>
+				<li>ラジコンヘリ</li>
+				<li class="c">ドローン</li>
+			</ol>
+			<p class="e">7章 問題36</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>8.AIとソフトウェア</h2>
+	<div>
+	<ol>
+		<li><p class="q">顔認識技術の説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>顔認識技術は、写真や動画から対象人物の顔を検出し、手動でその人物の名前をタグ付けする技術です</li>
+				<li class="c">顔認識技術は、写真や動画から対象人物の顔を検出し、自動的にその人物を識別または認証する技術です</li>
+				<li>顔認識技術は、写真や動画から対象者の顔を検出し、虹彩をスキャンして認証する技術です</li>
+				<li>顔認識技術は、写真や動画から対象者の顔を検出し、指紋と組み合わせて認証する技術です</li>
+			</ol>
+			<p class="e">8章 問題1</p>
+		</li>
+		<li><p class="q">機械学習やディープラーニングの実装に広く使用されているオープンソースのライブラリで、Googleが開発・提供している、データフローグラフを用いて数値計算を行うソフトウェアライブラリについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">TensorFlow</li>
+				<li>PyTorch</li>
+				<li>Keras</li>
+				<li>Caffe</li>
+			</ol>
+			<p class="e">8章 問題2</p>
+		</li>
+		<li><p class="q">デジタル技術を用いて現実世界と仮想世界を融合させる技術の総称として、VR（仮想現実）、AR（拡張現実）、MR（複合現実）などを包括的に表す用語として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>メタバース</li>
+				<li class="c">xR技術</li>
+				<li>デジタルツイン</li>
+				<li>シミュレーション技術</li>
+			</ol>
+			<p class="e">8章 問題3</p>
+		</li>
+		<li><p class="q">機械学習APIを活用したアプリケーション開発において、画像認識、自然言語処理、音声認識などの機能を提供する代表的なクラウドサービスとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>jQuery API</li>
+				<li>REST API</li>
+				<li>SOAP API</li>
+				<li class="c">Google Cloud Vision API</li>
+			</ol>
+			<p class="e">8章 問題4</p>
+		</li>
+		<li><p class="q">GPUコンピューティングの利点として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">GPUは、多数の小さなコアを持ち並列処理能力に優れており、大規模なデータ処理や機械学習に適しています</li>
+				<li>GPUは、単一のコアを持ち、主にシリアルな計算に特化しているため、グラフィックスのレンダリングのみに使用される</li>
+				<li>GPUは、特定の演算プロセスにおいてのみCPUよりも遅れをとるが、消費電力が少ないため省エネルギーのために選ばれる</li>
+				<li>GPUは、専用の電源を必要とし、通常はゲームコンソールのグラフィックス向けにのみ使用される</li>
+			</ol>
+			<p class="e">8章 問題5</p>
+		</li>
+		<li><p class="q">強化学習の基本的な特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">強化学習は、エージェントが環境と相互作用し、報酬を最大化するための行動を学習する手法である</li>
+				<li>強化学習は、データセットのラベル付きデータを用いて、教師ありの学習を行う手法である</li>
+				<li>強化学習は、事前に大量のデータを必要としないが、適切なルールが必要な手法である</li>
+				<li>強化学習は、主に画像認識や自然言語処理に特化した手法である</li>
+			</ol>
+			<p class="e">8章 問題6</p>
+		</li>
+		<li><p class="q">スマートフォンのカメラで現実世界を映し、その映像に3次元のCGやテキスト情報などのデジタル情報を重ねて表示する技術で、実在する風景にバーチャルの視覚情報を重ね合わせることで、現実を拡張する技術として知られているものについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>メタバース</li>
+				<li>VR（仮想現実）</li>
+				<li>MR（複合現実）</li>
+				<li class="c">AR（拡張現実）</li>
+			</ol>
+			<p class="e">8章 問題7</p>
+		</li>
+		<li><p class="q">大規模言語モデル（LLM）を活用した対話型AIの開発が進んでいる。2023年3月にGoogleが一般公開を開始し、ChatGPTと並んで注目を集めている、PaLMやPaLM 2などの言語モデルを基盤とした対話AIの名称として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">Bard</li>
+				<li>Claude</li>
+				<li>GPT-4</li>
+				<li>Gemini</li>
+			</ol>
+			<p class="e">8章 問題8</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			RNN（Recurrent Neural Network）は、【A】を扱うのに適したニューラルネットワークの一種で、繰り返し構造をもつこのネットワークは、これまでの入力情報を活用しながら新しいデータを処理することが可能です。</p>
+			<ol class="sa">
+				<li>画像データ</li>
+				<li>空間データ</li>
+				<li>バッチデータ</li>
+				<li class="c">時系列データ</li>
+			</ol>
+			<p class="e">8章 問題9</p>
+		</li>
+		<li><p class="q">人工知能の分野において、時系列データの処理や自然言語処理に適した、前の状態を記憶して次の出力に活用できる特徴を持つニューラルネットワークの一種について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>CNN (Convolutional Neural Network)</li>
+				<li class="c">RNN (Recurrent Neural Network)</li>
+				<li>GAN (Generative Adversarial Network)</li>
+				<li>ANN (Artificial Neural Network)</li>
+			</ol>
+			<p class="e">8章 問題10</p>
+		</li>
+		<li><p class="q">強化学習は、次の中でどのような学習方法の一つとして説明されるか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>教師あり学習で、ラベル付きデータを使用してモデルを訓練する方法</li>
+				<li>大量のデータを使用せず、少数のデータで学習する方法</li>
+				<li>教師なし学習で、データの構造を自動的に見つける方法</li>
+				<li class="c">エージェントが環境との相互作用を通じて行動を学習する方法</li>
+			</ol>
+			<p class="e">8章 問題11</p>
+		</li>
+		<li><p class="q">ニューラルネットワークの基本的な特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ニューラルネットワークは、データを階層的に分析することができる、中央集権型のアルゴリズムである</li>
+				<li class="c">ニューラルネットワークは、生物の神経細胞の働きを模倣し、データを多層の人工ニューロンを通じて処理するアルゴリズムである</li>
+				<li>ニューラルネットワークは、データを単一層のみで処理することに特化したアルゴリズムである</li>
+				<li>ニューラルネットワークは、特定の問題を解くためのルールベースのアルゴリズムである</li>
+			</ol>
+			<p class="e">8章 問題12</p>
+		</li>
+		<li><p class="q">AR（拡張現実）について最も適切な選択肢を選べ。<br>
+			ARとは、【A】に仮想情報を重ねて表示する技術です。この技術は、ゲーム、教育、医療など多岐にわたる分野で活用されています。</p>
+			<ol class="sa">
+				<li>バーチャル空間</li>
+				<li>インターネット上</li>
+				<li>人の心</li>
+				<li class="c">現実世界</li>
+			</ol>
+			<p class="e">8章 問題13</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			オープンAIが発表した【A】は、自然言語処理の分野で非常に高い性能を示しており、対話型AIの開発や自動翻訳、文章生成に応用されています。この技術は膨大なデータを活用して学習されており、驚異的な文脈理解能力を持つことで知られています。</p>
+			<ol class="sa">
+				<li class="c">GPT-3</li>
+				<li>BERT</li>
+				<li>Transformer</li>
+				<li>LSTM</li>
+			</ol>
+			<p class="e">8章 問題14</p>
+		</li>
+		<li><p class="q">ソフトウェア開発におけるプログラミング言語の選択は重要な要素となる。世界中のプログラマーを対象に行われている調査結果によると、2023年に最も利用されているプログラミング言語として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Ruby</li>
+				<li class="c">Python</li>
+				<li>Swift</li>
+				<li>Kotlin</li>
+			</ol>
+			<p class="e">8章 問題15</p>
+		</li>
+		<li><p class="q">次のうち、Googleの対話AI「Bard」に関する記述として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">Bardは、Googleが開発した対話型AIであり、ユーザーからの質問に対して自然言語で回答を生成する機能を持っています</li>
+				<li>Bardは、Googleが開発した画像認識AIであり、主に画像分類や物体検出に特化しています</li>
+				<li>Bardは、Googleのクラウドベースのデータ分析サービスであり、企業のデータマイニングを支援するツールです</li>
+				<li>Bardは、Googleが開発した機械翻訳AIであり、リアルタイムでテキストを複数言語に翻訳することを目的としています</li>
+			</ol>
+			<p class="e">8章 問題16</p>
+		</li>
+		<li><p class="q">NVIDIAが提供する高性能コンピューティングとAI向けのソフトウェアライブラリ群について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>OpenCL</li>
+				<li class="c">CUDA-X/CUDA-X AI</li>
+				<li>TensorRT</li>
+				<li>RAPIDS</li>
+			</ol>
+			<p class="e">8章 問題17</p>
+		</li>
+		<li><p class="q">VR（仮想現実）の特性について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>VRは、ユーザーが完全に制御された物理環境に没入することを可能にする技術で、現実世界の視覚的要素を含まない</li>
+				<li>VRは、現実世界をデジタル情報で拡張し、視覚だけでなく聴覚や触覚などの感覚も含めた体験を提供する技術</li>
+				<li>VRは、物理的な世界の要素を取り入れ、ユーザーが周囲の実際の環境と対話できる技術</li>
+				<li class="c">VRは、コンピュータ生成の環境において、ユーザーが視覚と聴覚を通じて没入体験を得ることができる技術</li>
+			</ol>
+			<p class="e">8章 問題18</p>
+		</li>
+		<li><p class="q">次のうち、機械学習の基本的な概念として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>人工知能が人間の知能を完全に再現する技術</li>
+				<li class="c">コンピュータがデータから学び、経験を基に性能を自己改善する方法</li>
+				<li>ビッグデータの分析結果をそのまま出力する技術</li>
+				<li>仮想現実を作り出すためのデジタル空間設計技術</li>
+			</ol>
+			<p class="e">8章 問題19</p>
+		</li>
+		<li><p class="q">実在する物理空間に、コンピュータで生成したデジタル情報を重ね合わせ、現実世界とバーチャル世界を融合させ、リアルタイムに相互作用することができる技術として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">MR（複合現実）</li>
+				<li>VR（仮想現実）</li>
+				<li>AR（拡張現実）</li>
+				<li>SR（代替現実）</li>
+			</ol>
+			<p class="e">8章 問題20</p>
+		</li>
+		<li><p class="q">機械学習における教師なし学習の手法の一つで、入力データを圧縮して特徴を抽出し、その後元のデータを再構成する学習を行うニューラルネットワークの構造について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">オートエンコーダ</li>
+				<li>ディープラーニング</li>
+				<li>畳み込みニューラルネットワーク</li>
+				<li>強化学習</li>
+			</ol>
+			<p class="e">8章 問題21</p>
+		</li>
+		<li><p class="q">人工知能（AI）の機械学習の一種で、人間の脳の神経回路を模した多層構造のニューラルネットワークを用いて、大量のデータから特徴を自動的に学習し、高度な認識や予測を行う技術として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ディープラーニング（深層学習）</li>
+				<li>機械学習</li>
+				<li>強化学習</li>
+				<li>パターン認識</li>
+			</ol>
+			<p class="e">8章 問題22</p>
+		</li>
+		<li><p class="q">深層学習（ディープラーニング）の実装に用いられるソフトウェアライブラリの中で、Googleが開発・公開しており、Pythonを使用して柔軟なニューラルネットワークの構築が可能で、自動微分機能を備え、大規模な機械学習モデルの開発に広く利用されているものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>PyTorch</li>
+				<li class="c">TensorFlow</li>
+				<li>Keras</li>
+				<li>Chainer</li>
+			</ol>
+			<p class="e">8章 問題23</p>
+		</li>
+		<li><p class="q">次の中で、スマートデバイスがカメラを使用して、物体や顔を識別するために用いられる技術で最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>音声合成</li>
+				<li>テキスト分析</li>
+				<li class="c">画像認識</li>
+				<li>データ圧縮</li>
+			</ol>
+			<p class="e">8章 問題24</p>
+		</li>
+		<li><p class="q">脳の信号を直接的にコンピュータや外部機器に伝達し、機器の制御や意思疎通を可能にする技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ニューラルネットワーク</li>
+				<li class="c">ブレインマシンインターフェース</li>
+				<li>人工知能</li>
+				<li>脳波計測器</li>
+			</ol>
+			<p class="e">8章 問題25</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			ディープラーニング（深層学習）は、【A】を使用してデータから特徴を学習し、予測や分類を行う機械学習手法の一つである。主に画像認識や自然言語処理などの分野で、非常に高い精度で成果をあげている。</p>
+			<ol class="sa">
+				<li>単層パーセプトロン</li>
+				<li class="c">多層ニューラルネットワーク</li>
+				<li>決定木</li>
+				<li>線形回帰</li>
+			</ol>
+			<p class="e">8章 問題26</p>
+		</li>
+		<li><p class="q">AIツールであるDataRobotについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>DataRobotは主に画像認識の分野で使用され、自動で画像の分類が可能なツールである</li>
+				<li>DataRobotはデータのクレンジングと前処理のみを専門に行うツールである</li>
+				<li class="c">DataRobotは機械学習モデルの自動化と最適化を支援するAIプラットフォームである</li>
+				<li>DataRobotはデータの物理的な保管と管理を行うデータベースツールである</li>
+			</ol>
+			<p class="e">8章 問題27</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選びなさい。<br>
+			【A】とは、人間の脳とデバイスを直接接続し、脳の活動を用いてデバイスを操作する技術のことです。この技術は医療分野での応用が期待されており、特に重度の身体障害を持つ人々の支援に役立つとされています。</p>
+			<ol class="sa">
+				<li>バーチャルリアリティ</li>
+				<li>リモートコントロール</li>
+				<li class="c">ブレインマシンインターフェース</li>
+				<li>インターネットオブシングス</li>
+			</ol>
+			<p class="e">8章 問題28</p>
+		</li>
+		<li><p class="q">CUDA-X/CUDA-X AIの説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>CUDA-X AIは、CPU向けのフレームワークで、機械学習やディープラーニングを効率的に処理するためのツールです</li>
+				<li>CUDA-X AIは、オープンソースのソフトウェアであり、AMDのGPU上で動作することを目的としています</li>
+				<li>CUDA-X AIは、一般的なデータ処理タスクに特化したフレームワークで、クラウドコンピューティング専用です</li>
+				<li class="c">CUDA-X AIは、NVIDIAのGPU向けに最適化されたプラットフォームで、機械学習やディープラーニングのワークロードを加速するためのツール群です</li>
+			</ol>
+			<p class="e">8章 問題29</p>
+		</li>
+		<li><p class="q">MR（複合現実）に関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">MRは、現実世界とデジタル情報を組み合わせた体験を提供し、仮想オブジェクトと現実の環境が互いに影響し合う技術です</li>
+				<li>MRは、デジタル情報を現実世界に投影することで、情報を閲覧することに特化した技術で、現実の環境に影響を与えることはありません</li>
+				<li>MRは、現実の環境を完全に仮想現実に置き換える技術であり、現実世界は体験に含まれません</li>
+				<li>MRは、2Dのデジタル情報を物理的なデバイスに表示するだけの技術で、拡張現実とは異なります</li>
+			</ol>
+			<p class="e">8章 問題30</p>
+		</li>
+		<li><p class="q">プログラミング言語の一つで、シンプルな文法と豊富なライブラリを持ち、人工知能(AI)や機械学習、データ分析などの分野で広く使用されている言語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Java</li>
+				<li>C++</li>
+				<li class="c">Python(パイソン)</li>
+				<li>Ruby</li>
+			</ol>
+			<p class="e">8章 問題31</p>
+		</li>
+		<li><p class="q">音声認識技術に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>音声認識は、人間の感情を判断するために特化した技術である</li>
+				<li>音声認識は、音声をテキストに変換する技術であり、すべての音声データは必ず手動で修正される必要がある</li>
+				<li class="c">音声認識は、音声データをテキストに変換する技術であり、自然言語処理と組み合わせることで多様な応用が可能である</li>
+				<li>音声認識は、文字認識と同じ技術を使って音を識別する</li>
+			</ol>
+			<p class="e">8章 問題32</p>
+		</li>
+		<li><p class="q">AIチップの役割として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AIチップは、主にコンピュータの基本的な計算を行うための部品です</li>
+				<li>AIチップは、すべてのネットワークでデータ通信を管理する役割を持っています</li>
+				<li class="c">AIチップは、人工知能の計算を高速化し、効率的な処理を実現するための専用プロセッサです</li>
+				<li>AIチップは、データの安全な保存を目的とするハードウェアです</li>
+			</ol>
+			<p class="e">8章 問題33</p>
+		</li>
+		<li><p class="q">深層学習フレームワークに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>深層学習フレームワークは、データベースの管理を専門とし、大規模なデータの保存と解析を効率化するためのソフトウェアです</li>
+				<li>深層学習フレームワークは、機械学習アルゴリズムの精度を向上させるためのデータ前処理ツールで、画像や音声の加工を中心に行います</li>
+				<li class="c">深層学習フレームワークは、ニューラルネットワークの設計と訓練を支援するためのプラットフォームで、モデルの構築から評価までを効率よく行うためのツールです</li>
+				<li>深層学習フレームワークは、主に従来の物理シミュレーションを高速化する目的で開発されたソフトウェアです</li>
+			</ol>
+			<p class="e">8章 問題34</p>
+		</li>
+		<li><p class="q">テンソルフローに関して、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>テンソルフローは、音声認識に特化したライブラリであり、Googleによって開発されました</li>
+				<li>テンソルフローは、画像処理専用のライブラリであり、オープンソースではありません</li>
+				<li class="c">テンソルフローは、機械学習と深層学習のためのオープンソースライブラリであり、Googleによって開発されました</li>
+				<li>テンソルフローは、データベース管理に用いられるライブラリであり、Googleとは関連がありません</li>
+			</ol>
+			<p class="e">8章 問題35</p>
+		</li>
+		<li><p class="q">以下の技術の中で、VR（仮想現実）に最も関連するものを選べ。<br>
+			VR技術はコンピュータを用いて【A】を生成し、ユーザーに現実とは異なる体験を提供するものです。</p>
+			<ol class="sa">
+				<li>AIによる音声認識システム</li>
+				<li class="c">コンピュータ生成による三次元仮想空間</li>
+				<li>インターネットを介したデータの暗号化</li>
+				<li>自動化された機械学習モデル</li>
+			</ol>
+			<p class="e">8章 問題36</p>
+		</li>
+		<li><p class="q">人工知能の基本的な構造として、生物の脳神経回路を模倣し、入力層・中間層・出力層からなるニューロン（節）を相互に結合させた情報処理方式について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>深層強化学習</li>
+				<li>機械学習</li>
+				<li class="c">ニューラルネットワーク</li>
+				<li>遺伝的アルゴリズム</li>
+			</ol>
+			<p class="e">8章 問題37</p>
+		</li>
+		<li><p class="q">オートエンコーダについて説明した次の文中の【A】に最も当てはまる言葉を選べ。<br>
+			オートエンコーダとは、ニューラルネットワークを用いてデータを圧縮し、その圧縮されたデータから元のデータを復元することを目的とした【A】モデルである。このモデルは、入力データを潜在空間にマッピングし、潜在空間からの復元を試みることで特徴抽出に役立つ。</p>
+			<ol class="sa">
+				<li class="c">教師なし学習</li>
+				<li>教師あり学習</li>
+				<li>強化学習</li>
+				<li>半教師あり学習</li>
+			</ol>
+			<p class="e">8章 問題38</p>
+		</li>
+		<li><p class="q">AutoMLを実現するAIツールについて、以下の説明のうち最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>TensorFlow</li>
+				<li class="c">DataRobot</li>
+				<li>PyTorch</li>
+				<li>Jupyter Notebook</li>
+			</ol>
+			<p class="e">8章 問題39</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>9.IoTとハードウェア</h2>
+	<div>
+	<ol>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			【A】は省電力設計に優れたプロセッサアーキテクチャで、主にスマートフォンやタブレットなどのモバイルデバイスに広く利用されています。このアーキテクチャは、高効率であり、バッテリーの持ちを良くするために設計されています。</p>
+			<ol class="sa">
+				<li>x86アーキテクチャ</li>
+				<li>RISC-Vアーキテクチャ</li>
+				<li>SPARCアーキテクチャ</li>
+				<li class="c">ARMアーキテクチュア</li>
+			</ol>
+			<p class="e">9章 問題1</p>
+		</li>
+		<li><p class="q">SLAMの記述として、最適なものを選べ。</p>
+			<ol class="sa">
+				<li>SLAMは、空間を3Dでレンダリングする技術であり、主にゲーム開発に使用される</li>
+				<li>SLAMは、センサーを使って物体の衝突を検出する技術で、主に自動車の安全機能に特化している</li>
+				<li>SLAMは、マシンラーニングを用いて自動でデータを分類する技術であり、主に検索エンジンで使われる</li>
+				<li class="c">SLAMは、ロボットやドローンが未知の環境で自己位置推定と地図作成を同時に行う技術である</li>
+			</ol>
+			<p class="e">9章 問題2</p>
+		</li>
+		<li><p class="q">量子コンピュータの性能を示す指標である量子ビット間の結合や操作の精度、量子状態の保持時間などを総合的に評価する指標として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>浮動小数点演算性能（FLOPS）</li>
+				<li class="c">量子ボリューム（Quantum Volume）</li>
+				<li>コヒーレンス時間</li>
+				<li>量子ゲート忠実度</li>
+			</ol>
+			<p class="e">9章 問題3</p>
+		</li>
+		<li><p class="q">機器の姿勢や方向、角速度などの変化を検出するセンサーで、スマートフォンやドローン、自動車の電子制御システムなど、様々な製品に組み込まれている技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>加速度センサー</li>
+				<li class="c">ジャイロセンサー</li>
+				<li>磁気センサー</li>
+				<li>圧力センサー</li>
+			</ol>
+			<p class="e">9章 問題4</p>
+		</li>
+		<li><p class="q">次の中から、AIの研究や開発を加速するために特化されたスーパーコンピュータの例として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">AIスパコン</li>
+				<li>量子コンピュータ</li>
+				<li>パーソナルコンピュータ</li>
+				<li>スマートフォン</li>
+			</ol>
+			<p class="e">9章 問題5</p>
+		</li>
+		<li><p class="q">ToFセンサー（ソニー）の特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ToFセンサーは、光の飛行時間を利用して物体までの距離を計測する技術で、ソニーはその技術を高精度で提供している</li>
+				<li>ToFセンサーは、音波を利用して物体までの距離を計測する技術で、ソニーはその技術を主にオーディオ機器に応用している</li>
+				<li>ToFセンサーは、GPS信号を利用して物体の位置を特定する技術で、ソニーはその技術をカメラに応用している</li>
+				<li>ToFセンサーは、温度センサーを利用して物体までの距離を計測する技術で、ソニーはその技術を空調機器に応用している</li>
+			</ol>
+			<p class="e">9章 問題6</p>
+		</li>
+		<li><p class="q">量子コンピューターの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>量子コンピューターはクラシックなコンピューターよりもすべての計算で圧倒的に高速である</li>
+				<li class="c">量子コンピューターは量子ビットを利用して、特定の問題において非常に高速な計算が可能である</li>
+				<li>量子コンピューターは通常、人間が計算するような算数の問題を簡単に解ける</li>
+				<li>量子コンピューターは従来のコンピューターに完全に置き換わる予定である</li>
+			</ol>
+			<p class="e">9章 問題7</p>
+		</li>
+		<li><p class="q">環境中の化学物質を検出し、電気信号に変換して数値化する電子デバイスで、人工的に匂いを検知するセンサーのことを何というか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">においセンサー</li>
+				<li>pHメーター</li>
+				<li>湿度センサー</li>
+				<li>光センサー</li>
+			</ol>
+			<p class="e">9章 問題8</p>
+		</li>
+		<li><p class="q">量子アニーリングマシンに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>量子アニーリングマシンは、量子ビットを用いて従来のコンピュータと同じ方法で計算を行うことができる</li>
+				<li class="c">量子アニーリングマシンは、特に組み合わせ最適化問題の解決に適しており、量子ビットの状態を調整してエネルギーを最小化することで解を探索する</li>
+				<li>量子アニーリングマシンは、クラシカルなコンピュータと同様に、並列処理を行うことにより、高速な計算を実現する</li>
+				<li>量子アニーリングマシンは、量子力学の原理を用いずに、完全な古典的アルゴリズムで動作する</li>
+			</ol>
+			<p class="e">9章 問題9</p>
+		</li>
+		<li><p class="q">コンピュータのプロセッサアーキテクチャの一種で、低消費電力と高性能を両立し、スマートフォンやタブレットなどのモバイルデバイスで広く採用されている設計思想を指すものとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>CISCアーキテクチャ</li>
+				<li>RISCアーキテクチャⅤ</li>
+				<li class="c">ARMアーキテクチャ</li>
+				<li>x86アーキテクチャ</li>
+			</ol>
+			<p class="e">9章 問題10</p>
+		</li>
+		<li><p class="q">においセンサーは、どのような用途に最も活用されている技術でしょうか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ペットの体重計測</li>
+				<li class="c">食品の品質管理</li>
+				<li>温度の測定</li>
+				<li>水質の分析</li>
+			</ol>
+			<p class="e">9章 問題11</p>
+		</li>
+		<li><p class="q">製造業のデジタル化において、現実世界（フィジカル空間）のデータをセンサーなどで収集し、サイバー空間でデータを分析・シミュレーションを行い、その結果を現実世界にフィードバックして最適な制御を行うシステムについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">CPS(Cyber Physical System)</li>
+				<li>IoT(Internet of Things)</li>
+				<li>AI(Artificial Intelligence)</li>
+				<li>Digital Twin</li>
+			</ol>
+			<p class="e">9章 問題12</p>
+		</li>
+		<li><p class="q">エッジコンピューティングの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">エッジコンピューティングは、データ処理をデータ取得元の近くで行うことで、遅延を軽減し、リアルタイム処理を可能にする技術です</li>
+				<li>エッジコンピューティングは、データを中央のクラウドサーバに集約して処理することで、高度なデータ分析を効率的に行う技術です</li>
+				<li>エッジコンピューティングは、主にデータの保存とバックアップを目的とした技術であり、ストレージの拡張性を重視しています</li>
+				<li>エッジコンピューティングは、どのような場所でもインターネット接続を必要とせず、全てのデータ処理をオフラインで行う技術です</li>
+			</ol>
+			<p class="e">9章 問題13</p>
+		</li>
+		<li><p class="q">CMOSイメージセンサーに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>CMOSイメージセンサーは、画像をデジタル信号に変換するデバイスであり、主に高解像度を必要とする用途でしか使用されない</li>
+				<li>CMOSイメージセンサーは、画像をアナログ信号として記録し、デジタル信号には変換されない</li>
+				<li class="c">CMOSイメージセンサーは、光を電気信号に変換してデジタル画像を生成するデバイスであり、デジタルカメラやスマートフォンなどで広く使用されている</li>
+				<li>CMOSイメージセンサーは、光を電気信号に変換して画像を表示するデバイスであり、ブラウン管テレビに用いられる技術である</li>
+			</ol>
+			<p class="e">9章 問題14</p>
+		</li>
+		<li><p class="q">デジタルカメラやスマートフォンのカメラに広く使用されている撮像素子で、光を電気信号に変換する半導体素子として、低消費電力、高集積度、低ノイズという特徴を持ち、製造コストも比較的安価なものとして知られている技術として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>CCDイメージセンサー</li>
+				<li>光電子増倍管</li>
+				<li>フォトダイオード</li>
+				<li class="c">CMOSイメージセンサー</li>
+			</ol>
+			<p class="e">9章 問題15</p>
+		</li>
+		<li><p class="q">自動車業界におけるデジタルトランスフォーメーションの一つとして、インターネットに常時接続することで、リアルタイムの情報提供やリモート制御が可能となる自動車の形態を表す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">コネクテッドカー</li>
+				<li>スマートカー</li>
+				<li>電気自動車</li>
+				<li>自動運転車</li>
+			</ol>
+			<p class="e">9章 問題16</p>
+		</li>
+		<li><p class="q">IoT（Internet of Things）の三層構造について述べた以下の選択肢の中から最も適切なものを選べ。IoTの三層構造は、データの取得から分析、利用までを含む一連のプロセスを含んでいる。</p>
+			<ol class="sa">
+				<li>制御層、通信層、デバイス層</li>
+				<li>デバイス層、アプリケーション層、ストレージ層</li>
+				<li class="c">デバイス層、ネットワーク層、アプリケーション層</li>
+				<li>センサー層、ストレージ層、サービス層</li>
+			</ol>
+			<p class="e">9章 問題17</p>
+		</li>
+		<li><p class="q">量子力学的な効果を利用して組み合わせ最適化問題を解くことのできるコンピュータについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>量子ゲート方式コンピュータ</li>
+				<li>スーパーコンピュータ</li>
+				<li class="c">量子アニーリングマシン</li>
+				<li>古典的アニーリングマシン</li>
+			</ol>
+			<p class="e">9章 問題18</p>
+		</li>
+		<li><p class="q">IoTデバイスで収集したデータを、クラウドサーバーまで送信せずに、デバイスの近くで処理を行う分散型のコンピューティングアーキテクチャについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">エッジコンピューティング</li>
+				<li>クラウドコンピューティング</li>
+				<li>グリッドコンピューティング</li>
+				<li>フォグコンピューティング</li>
+			</ol>
+			<p class="e">9章 問題19</p>
+		</li>
+		<li><p class="q">従来のコンピューターでは0か1のいずれかの値しか取れないビットを使用するが、量子力学の重ね合わせの原理を活用し、0と1の状態を同時に取ることができる量子ビットを使用して計算を行うコンピューターの名称として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>スーパーコンピューター</li>
+				<li>ニューラルコンピューター</li>
+				<li class="c">量子コンピューター</li>
+				<li>アナログコンピューター</li>
+			</ol>
+			<p class="e">9章 問題20</p>
+		</li>
+		<li><p class="q">IoTデバイスの特徴に関して、最も適切な選択肢を選べ。<br>
+			IoTデバイスとは、【A】のためにインターネットに接続可能な機器の総称です。これにより、デバイス同士が情報をやり取りし、効率的な制御や管理が可能となります。</p>
+			<ol class="sa">
+				<li class="c">情報の収集と交換</li>
+				<li>電力供給の最適化</li>
+				<li>高速データ処理</li>
+				<li>セキュリティーの強化</li>
+			</ol>
+			<p class="e">9章 問題21</p>
+		</li>
+		<li><p class="q">ジャイロセンサーはどのような技術に利用されることが多いか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">スマートフォンの画面の回転制御やゲームでの動き</li>
+				<li>衛星通信の信号強度の増幅</li>
+				<li>デジタルカメラの光学ズーム機能</li>
+				<li>音声データの圧縮</li>
+			</ol>
+			<p class="e">9章 問題22</p>
+		</li>
+		<li><p class="q">AIスパコン（スーパコンピュータ）の特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">AIスパコンは、大規模な機械学習モデルやAIアプリケーションのトレーニングと実行に最適化されている</li>
+				<li>AIスパコンは、データベース管理システムを効率的に実行するために設計されている</li>
+				<li>AIスパコンは、通常の個人用コンピュータよりも小型であり、持ち運びが容易である</li>
+				<li>AIスパコンは、電子メールの送受信を最適化するために特化したコンピュータである</li>
+			</ol>
+			<p class="e">9章 問題23</p>
+		</li>
+		<li><p class="q">AIマイコンについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AIマイコンは、デスクトップPCに特化した高性能なプロセッサであり、主にデータセンターでの運用を目的としている</li>
+				<li class="c">AIマイコンは、組み込みシステム向けに設計されたチップであり、小型デバイスでAIの推論を実行できる</li>
+				<li>AIマイコンは、クラウドサーバー向けのソフトウェアソリューションであり、リモートでAI機能を提供するためのものである</li>
+				<li>AIマイコンは、ゲーム機専用に設計されたハードウェアであり、リアルタイムでのゲーム処理を最適化する</li>
+			</ol>
+			<p class="e">9章 問題24</p>
+		</li>
+		<li><p class="q">距離測定センサーの一種で、発光部から照射された赤外線が物体に反射して受光部に戻ってくるまでの時間を計測することで、物体までの距離を測定する技術がある。ソニーが開発し、スマートフォンのカメラやロボットの目として活用されている、この3D距離計測センサーとして最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>LiDARセンサー</li>
+				<li class="c">ToFセンサー</li>
+				<li>超音波センサー</li>
+				<li>ステレオカメラ</li>
+			</ol>
+			<p class="e">9章 問題25</p>
+		</li>
+		<li><p class="q">IoTデバイスやセンサーで収集したデータを、クラウドに送信せずにエッジデバイス上で処理・分析を行う人工知能技術のことを何というか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>クラウドAI</li>
+				<li>フォグAI</li>
+				<li class="c">エッジAI</li>
+				<li>ローカルAI</li>
+			</ol>
+			<p class="e">9章 問題26</p>
+		</li>
+		<li><p class="q">IoTプラットフォームについて正しい説明を選べ。</p>
+			<ol class="sa">
+				<li>IoTプラットフォームは、すべてのIoTデバイスを集中管理するための専用のハードウェア装置です</li>
+				<li class="c">IoTプラットフォームは、IoTデバイスからのデータを収集し、分析や可視化を行うためのソフトウェアやサービスの集まりです</li>
+				<li>IoTプラットフォームは、IoTデバイスのプロトコル標準化を目的とした国際機関のことを指します</li>
+				<li>IoTプラットフォームは、IoTデバイスの製造を専門とする企業のことを指します</li>
+			</ol>
+			<p class="e">9章 問題27</p>
+		</li>
+		<li><p class="q">製造業のサービス化において、故障の予測と事前対応の利点として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">故障の発生を未然に防ぎ、メンテナンスコストやダウンタイムを削減できる</li>
+				<li>故障が発生するたびに現場で対応するため、迅速な対応が求められる</li>
+				<li>故障の発生を待ってから部品を注文するため、在庫コストが削減できる</li>
+				<li>設備の故障を予測するのではなく、定期的な交換で対応することが重要である</li>
+			</ol>
+			<p class="e">9章 問題28</p>
+		</li>
+		<li><p class="q">LSI(大規模集積回路)の一種で、製造後にユーザが構成を設定できる集積回路であり、内部の論理回路をプログラミングによって何度でも書き換えることができる半導体デバイスとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">FPGA(Field Programmable Gate Array)</li>
+				<li>ASIC(Application Specific Integrated Circuit)</li>
+				<li>CPU(Central Processing Unit)</li>
+				<li>GPU(Graphics Processing Unit)</li>
+			</ol>
+			<p class="e">9章 問題29</p>
+		</li>
+		<li><p class="q">製造業のデジタル化において、IoTセンサーで機器の稼働データを収集・分析し、故障の予兆を検知して事前にメンテナンスを行うことで、機器の安定稼働を実現するビジネスモデルとして最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>リモートメンテナンス</li>
+				<li>クラウドコンピューティング</li>
+				<li class="c">プリディクティブメンテナンス</li>
+				<li>コネクテッドファクトリー</li>
+			</ol>
+			<p class="e">9章 問題30</p>
+		</li>
+		<li><p class="q">ロボットやドローンが自律的に移動するために必要な技術として、周囲の環境を認識しながら自己位置を推定し、同時に環境の地図を作成する技術について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>RGB-D センシング</li>
+				<li>LiDAR マッピング</li>
+				<li>Visual Odometry</li>
+				<li class="c">SLAM（スラム）</li>
+			</ol>
+			<p class="e">9章 問題31</p>
+		</li>
+		<li><p class="q">量子コンピュータの性能が従来型のスーパーコンピュータを大きく上回り、古典的なコンピュータでは現実的な時間で解くことができない問題を解決できる状態を示す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">量子超越性(Quantum Supremacy)</li>
+				<li>量子もつれ(Quantum Entanglement)</li>
+				<li>量子重ね合わせ(Quantum Superposition)</li>
+				<li>量子誤り訂正(Quantum Error Correction)</li>
+			</ol>
+			<p class="e">9章 問題32</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>10.ビッグデータとデータサイエンス</h2>
+	<div>
+	<ol>
+		<li><p class="q">データ分析手法において、回帰分析の特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>回帰分析は主にデータクレンジングに用いられる手法で、データの欠損値を特定し補完する</li>
+				<li>回帰分析は、データの中の隠れたパターンを見つけるためのクラスタリング技術の一種である</li>
+				<li class="c">回帰分析は、2つ以上の変数間の関係性をモデル化し、特に従属変数と独立変数の関係を分析する手法である</li>
+				<li>回帰分析は、データセットを事前にグループ化するための分類技術として用いられる</li>
+			</ol>
+			<p class="e">10章 問題1</p>
+		</li>
+		<li><p class="q">IoTデータの説明として、最適なものを選べ。</p>
+			<ol class="sa">
+				<li>IoTデータは、主にセンサーやデバイスによって生成され、リアルタイムで分析されることが一切ないため、リアルタイムの意思決定には利用されない</li>
+				<li>IoTデータは、主にセンサーによって生成されるが、それらは物理的なデバイスではなく、すべてクラウド上で仮想的に存在するソフトウェアにより生成される</li>
+				<li>IoTデータは、従来のデータベースで非常に簡単に管理することができ、特別な技術やインフラは必要ない</li>
+				<li class="c">IoTデータは、センサーやデバイスから生成され、リアルタイムで収集・分析されることで意思決定に利用されることが多い</li>
+			</ol>
+			<p class="e">10章 問題2</p>
+		</li>
+		<li><p class="q">次の中から、NIIデータセットについて正しく述べている選択肢を選べ。<br>
+			NIIデータセットは、日本の国立情報学研究所が提供する、【A】の分野に役立つデータセットで、多くの研究者や技術者が活用しています。</p>
+			<ol class="sa">
+				<li>医療データの収集に関するもの</li>
+				<li>農業分野の効率化に特化したもの</li>
+				<li>エンターテインメントの消費傾向を調査したもの</li>
+				<li class="c">学術研究と技術開発を支援するためのもの</li>
+			</ol>
+			<p class="e">10章 問題3</p>
+		</li>
+		<li><p class="q">自動車の位置や速度、加速度などの走行データをリアルタイムで収集し、交通状況の分析や自動運転技術の開発に活用されるデータのことについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>コネクテッドカーデータ</li>
+				<li class="c">プローブデータ</li>
+				<li>センサーデータ</li>
+				<li>テレマティクスデータ</li>
+			</ol>
+			<p class="e">10章 問題4</p>
+		</li>
+		<li><p class="q">大量のデータから有用な知識や規則性、関係性などを発見するプロセスのことを指す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>データクレンジング</li>
+				<li>データマート</li>
+				<li class="c">データマイニング</li>
+				<li>データウェアハウス</li>
+			</ol>
+			<p class="e">10章 問題5</p>
+		</li>
+		<li><p class="q">データのクレンジングツールとして最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>データのクレンジングツールは、データの視覚化を専門とし、データをグラフやチャートに変換する機能が主である</li>
+				<li>データのクレンジングツールは、データの分析を専門とし、ビッグデータ解析に特化したソフトウェアである</li>
+				<li>データのクレンジングツールは、データの保存とアーカイブを行い、安全にデータを長期間保管することが主な役割である</li>
+				<li class="c">データのクレンジングツールは、データのエラー、欠損値、不整合なデータを検出し、修正・削除する機能を持つ</li>
+			</ol>
+			<p class="e">10章 問題6</p>
+		</li>
+		<li><p class="q">データ・サイエンティストの役割として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>データ・サイエンティストは、データベースの管理およびバックアップのみを専門とする職種である</li>
+				<li>データ・サイエンティストは、新しいプログラミング言語の開発に専念する職種である</li>
+				<li>データ・サイエンティストは、企業の会計情報を記録することに特化した職種である</li>
+				<li class="c">データ・サイエンティストは、データを分析し、意思決定を助ける洞察を提供する職種である</li>
+			</ol>
+			<p class="e">10章 問題7</p>
+		</li>
+		<li><p class="q">IoT機器やセンサーで収集したデータを、クラウドに送信せずデバイスの近くで処理・分析を行う技術のことを指す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>クラウド・コンピューティング</li>
+				<li>フォグ・コンピューティング</li>
+				<li>グリッド・コンピューティング</li>
+				<li class="c">エッジ・アナリティクス</li>
+			</ol>
+			<p class="e">10章 問題8</p>
+		</li>
+		<li><p class="q">データ分析の前処理において、欠損値の処理、外れ値の除去、重複データの削除などを行い、データの品質を向上させる作業のことを何というか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">クレンジング処理</li>
+				<li>スクレイピング処理</li>
+				<li>マッピング処理</li>
+				<li>インデックス処理</li>
+			</ol>
+			<p class="e">10章 問題9</p>
+		</li>
+		<li><p class="q">データサイエンスの基本的な定義として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>データサイエンスは、データベースの設計とメンテナンスに特化した専門分野である</li>
+				<li>データサイエンスは、データの可視化を目的としたグラフィックデザインの一分野である</li>
+				<li>データサイエンスは、データの収集を目的とするだけの技術である</li>
+				<li class="c">データサイエンスは、データの収集、分析、解釈を通じて知識を抽出し、意思決定を支援する学問領域である</li>
+			</ol>
+			<p class="e">10章 問題10</p>
+		</li>
+		<li><p class="q">データサイエンスにおいて、データの分析や可視化、統計処理などを行うために広く使用されているプログラミング言語やツールについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Word、Excel、PowerPoint</li>
+				<li class="c">Python、R、SQL</li>
+				<li>HTML、CSS、JavaScript</li>
+				<li>Photoshop、Illustrator、InDesign</li>
+			</ol>
+			<p class="e">10章 問題11</p>
+		</li>
+		<li><p class="q">近年、企業の信用度評価や消費者の行動分析において、従来の財務データや統計データに加えて注目されている新しいデータ分析手法がある。衛星写真から駐車場の車の数を数えてスーパーマーケットの売上を推測したり、携帯電話の位置情報から人の移動を分析したりする、伝統的なデータの代わりとなる新しいデータ分析手法として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">オルタナティブ(代替)データ</li>
+				<li>ビッグデータ</li>
+				<li>オープンデータ</li>
+				<li>リアルタイムデータ</li>
+			</ol>
+			<p class="e">10章 問題12</p>
+		</li>
+		<li><p class="q">ビッグデータは、その性質や形式によって複数の種類に分類される。企業の業務システムから生成される取引データや顧客情報など、従来型のデータベースで管理されている構造化されたデータを何というか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Web・SNSデータ</li>
+				<li class="c">トランザクションデータ</li>
+				<li>センサーデータ</li>
+				<li>マルチメディアデータ</li>
+			</ol>
+			<p class="e">10章 問題13</p>
+		</li>
+		<li><p class="q">オルタナティブデータの特性として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">オルタナティブデータは、伝統的な財務報告や市場データに加えて活用される、企業のウェブサイトやSNS活動、衛星画像などの非伝統的な情報を含むデータである</li>
+				<li>オルタナティブデータは、特定の市場に限定されたデータセットであり、主に石油およびガス業界で使用されている</li>
+				<li>オルタナティブデータは、基本的に政府機関からの公式な統計データを指し、経済分析に特化して用いられる</li>
+				<li>オルタナティブデータは、企業の決算発表に限定したデータであり、通常は年に四回公開される</li>
+			</ol>
+			<p class="e">10章 問題14</p>
+		</li>
+		<li><p class="q">大規模データ処理において、【A】とはデータを分割して並行処理し、結果を統合するプログラミングモデルであり、大量のデータを効率的に処理することができる。分散コンピューティング環境で使用されることが多く、Hadoopなどのフレームワークに採用されています。この【A】に最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ストリームプロセッシング</li>
+				<li class="c">MapReduce</li>
+				<li>ラムダアーキテクチャ</li>
+				<li>データマイニング</li>
+			</ol>
+			<p class="e">10章 問題15</p>
+		</li>
+		<li><p class="q">ビッグデータの分散処理を高速に実行するためのオープンソースのフレームワークについて、最も適切な選択肢を選べ。インメモリ処理を特徴とし、バッチ処理、ストリーム処理、機械学習、グラフ処理など、様々な処理に対応可能なフレームワークとして知られている。</p>
+			<ol class="sa">
+				<li>Apache Hadoop</li>
+				<li>Apache Storm</li>
+				<li class="c">Apache Spark</li>
+				<li>Apache Kafka</li>
+			</ol>
+			<p class="e">10章 問題16</p>
+		</li>
+		<li><p class="q">ビッグデータ解析の説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ビッグデータ解析は、大量のデータを用いて新たな知見を発見し、意思決定をサポートする技術である</li>
+				<li>ビッグデータ解析は、データ量が小さい場合に特に効果を発揮する技術である</li>
+				<li>ビッグデータ解析では、データの整理が主な目的であり、データの分析は行わない</li>
+				<li>ビッグデータ解析では、データの収集が中心で結果の分析は専門家が別途行う</li>
+			</ol>
+			<p class="e">10章 問題17</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			大規模言語モデル（LLM）とは、【A】を使用して自然言語処理タスクを行うことで、多くの文脈を理解し、自然な言葉生成や質問応答を実現できる人工知能の一種である。</p>
+			<ol class="sa">
+				<li>知識グラフ</li>
+				<li>ロジックプログラミング</li>
+				<li>非言語コミュニケーション</li>
+				<li class="c">ニューラルネットワーク</li>
+			</ol>
+			<p class="e">10章 問題18</p>
+		</li>
+		<li><p class="q">Hadoopの基本的な特徴に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Hadoopはデータを処理するための集中型システムで、高速なデータベースの一種である</li>
+				<li class="c">Hadoopは分散処理を行うためのオープンソースのソフトウェアフレームワークで、大量のデータを効率よく処理することができる</li>
+				<li>Hadoopは主にデータベース管理のために設計された商用ソフトウェアである</li>
+				<li>Hadoopはリアルタイムデータ分析向けに設計されたシステムであり、独自のハードウェアが必要である</li>
+			</ol>
+			<p class="e">10章 問題19</p>
+		</li>
+		<li><p class="q">大規模なデータを分散処理するためのオープンソースのフレームワークについて、最も適切な選択肢を選んでください。複数のサーバーに大量のデータを分散して格納し、それらを並列で処理することができ、分散ファイルシステム（HDFS）とMapReduceの処理フレームワークを提供する技術です。</p>
+			<ol class="sa">
+				<li>MongoDB</li>
+				<li>Apache Spark</li>
+				<li>PostgreSQL</li>
+				<li class="c">Hadoop</li>
+			</ol>
+			<p class="e">10章 問題20</p>
+		</li>
+		<li><p class="q">ビッグデータの種類に関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ビッグデータは、主にストリーミングデータとして分類され、リアルタイムのデータ処理に特化している</li>
+				<li>ビッグデータは、主に構造化データとして分類され、リレーショナルデータベースでのみ扱える</li>
+				<li class="c">ビッグデータは、構造化データ、半構造化データ、非構造化データの3種類に分類される</li>
+				<li>ビッグデータは、主に非構造化データとして分類され、テキストデータのみを含む</li>
+			</ol>
+			<p class="e">10章 問題21</p>
+		</li>
+		<li><p class="q">Jupyter Notebookはデータサイエンスや機械学習の分野で広く使用されているツールである。このツールの特徴の一つに該当するものを選べ。</p>
+			<ol class="sa">
+				<li>テキストエディターでのコード編集のみ可能です</li>
+				<li>実行結果はログファイルにのみ保存されます</li>
+				<li>グラフィカルユーザーインターフェース（GUI）はありません</li>
+				<li class="c">コード、テキスト、数式、グラフを統合して表示できます</li>
+			</ol>
+			<p class="e">10章 問題22</p>
+		</li>
+		<li><p class="q">データマイニングの目的として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>データマイニングは、大量のデータを保存するための手法である</li>
+				<li>データマイニングは、データの削除と消去を最適化する技術である</li>
+				<li class="c">データマイニングは、大量のデータから有益な情報やパターンを抽出するプロセスである</li>
+				<li>データマイニングは、データの圧縮と転送を行う技術である</li>
+			</ol>
+			<p class="e">10章 問題23</p>
+		</li>
+		<li><p class="q">複数の企業や組織が、データの生成・収集・分析・流通などにおいて相互に協力・連携し、データの価値創造やビジネス創出を実現する仕組みについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>データガバナンス</li>
+				<li class="c">データエコシステム</li>
+				<li>データマネジメント</li>
+				<li>データプラットフォーム</li>
+			</ol>
+			<p class="e">10章 問題24</p>
+		</li>
+		<li><p class="q">DWHサービスの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>DWHサービスは、リアルタイムデータ処理に特化しており、小規模なデータ量に適しています</li>
+				<li class="c">DWHサービスは、大量のデータを効率的に処理し、ビジネスインテリジェンスやデータ分析に最適化されています</li>
+				<li>DWHサービスは、ソフトウェア開発のためのコードリポジトリとして使用されます</li>
+				<li>DWHサービスは、主にデータの保存とバックアップ目的のシステムとして利用されます</li>
+			</ol>
+			<p class="e">10章 問題25</p>
+		</li>
+		<li><p class="q">R言語についての次の記述の中で、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>R言語は、主に文書作成を目的として開発されたプログラミング言語である</li>
+				<li>R言語は、データベース管理を専門とするプログラミング言語である</li>
+				<li class="c">R言語は、統計解析やデータ可視化のために広く使用されているプログラミング言語である</li>
+				<li>R言語は、ウェブ開発に特化したプログラミング言語である</li>
+			</ol>
+			<p class="e">10章 問題26</p>
+		</li>
+		<li><p class="q">NoSQLデータベースの特徴として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>データの一貫性を重視し、ACID特性を完全に保証する</li>
+				<li>固定されたスキーマを持ち、構造化されたデータのみを扱う</li>
+				<li class="c">スケーラビリティと柔軟性が高く、非構造化データも扱える</li>
+				<li>主にリレーショナルモデルを使用して、SQLクエリを必要とする</li>
+			</ol>
+			<p class="e">10章 問題27</p>
+		</li>
+		<li><p class="q">データ分析における「クレンジング処理」とは、どのような作業を指すか、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>データの視覚化を行うこと</li>
+				<li class="c">データの欠損や異常値を修正し、正確性を高めること</li>
+				<li>データを保存するためにバックアップを取ること</li>
+				<li>データを集計してレポートを作成すること</li>
+			</ol>
+			<p class="e">10章 問題28</p>
+		</li>
+		<li><p class="q">統計学と機械学習の関係について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>統計学と機械学習は全く異なる学問領域であり、相互に関連性がない</li>
+				<li>統計学は主に将来の予測に焦点を当てるが、機械学習は過去のデータ分析に重点を置いている</li>
+				<li>機械学習は経験や直感に基づく手法であり、統計学とは無関係に発展している</li>
+				<li class="c">機械学習は統計学を基礎としており、データのパターンを学習し予測を行う技術である</li>
+			</ol>
+			<p class="e">10章 問題29</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			NFT（非代替性トークン）は、【A】の一種であり、ブロックチェーン技術を活用してデジタル資産の所有権を証明し、ユニークで代替不能なものである。アート、音楽、ゲームアイテムなどのデジタルコンテンツに利用される。</p>
+			<ol class="sa">
+				<li>暗号通貨</li>
+				<li>仮想現実</li>
+				<li class="c">デジタル資産</li>
+				<li>遠隔操作</li>
+			</ol>
+			<p class="e">10章 問題30</p>
+		</li>
+		<li><p class="q">NFT（非代替性トークン）の特性について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>NFTは代替可能なトークンであり、異なるNFT間でも価値の交換が容易にできる</li>
+				<li>NFTはブロックチェーン上で無限にコピー可能なデジタルデータを表現する技術である</li>
+				<li>NFTは暗号通貨の一種であり、特定の金融市場でのみ取引が可能である</li>
+				<li class="c">NFTは独自の識別情報を持ち、デジタルコンテンツの所有権を証明できる非代替性トークンである</li>
+			</ol>
+			<p class="e">10章 問題31</p>
+		</li>
+		<li><p class="q">アナリティクス（統計解析）において、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">アナリティクスは、データを収集し、分析することで意思決定をサポートする手法であり、ビジネスにおいて広く利用されています</li>
+				<li>アナリティクスは、データを視覚的に表示するための技術であり、主にデータの可視化に特化しています</li>
+				<li>アナリティクスは、将来の予測を行うための専用のソフトウェアで、日本国内でのみ使用されています</li>
+				<li>アナリティクスは、データの収集に特化した方法で、分析は行わず、データの保存に重点を置いています</li>
+			</ol>
+			<p class="e">10章 問題32</p>
+		</li>
+		<li><p class="q">プログラミングにおいて、コードの記述、実行、結果の表示、さらにマークダウン形式での文書作成が可能なウェブベースの対話型開発環境として、データサイエンスやAI開発で広く利用されているツールについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Visual Studio Code</li>
+				<li>PyCharm</li>
+				<li class="c">Jupyter Notebook</li>
+				<li>Sublime Text</li>
+			</ol>
+			<p class="e">10章 問題33</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>11.クラウドとIT開発/運用</h2>
+	<div>
+	<ol>
+		<li><p class="q">ITインフラにおいて、効率的かつスケーラブルにアプリケーションを実行するための技術の一つとして、Dockerなどによって広く利用されている【A】という技術がある。この技術は、アプリケーションとその依存関係を含む軽量な実行環境を作成することができる。この【A】に最も当てはまる言葉を選べ。</p>
+			<ol class="sa">
+				<li>ハイパーバイザー型仮想化</li>
+				<li>ネットワーク仮想化</li>
+				<li>ストレージ仮想化</li>
+				<li class="c">コンテナ型仮想化</li>
+			</ol>
+			<p class="e">11章 問題1</p>
+		</li>
+		<li><p class="q">量子クラウドについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>量子クラウドは、量子コンピュータを物理的に所有しないと利用できないサービスです</li>
+				<li>量子クラウドは、量子コンピュータが専用の物理空間でのみ実行できるプラットフォームです</li>
+				<li>量子クラウドは、量子データをクラウド上で独自の形式で保存するためのサービスです</li>
+				<li class="c">量子クラウドは、インターネットを通じて量子コンピュータのリソースを利用できるサービスです</li>
+			</ol>
+			<p class="e">11章 問題2</p>
+		</li>
+		<li><p class="q">システムアーキテクチャの設計手法の一つで、一つの大きなアプリケーションを複数の小さな独立したサービスに分割し、それぞれのサービスが独自のデータベースを持ち、APIを通じて連携する設計手法として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>モノリシック・アーキテクチャ</li>
+				<li>サービス指向アーキテクチャ（SOA）</li>
+				<li class="c">マイクロサービス</li>
+				<li>クライアントサーバアーキテクチャ</li>
+			</ol>
+			<p class="e">11章 問題3</p>
+		</li>
+		<li><p class="q">DepOpsは、開発チームと運用チームの間の協力を促進し、ソフトウェア開発と運用プロセスを統合することを目的とした方法論である。この方法論を最もよく反映しているものを選べ。</p>
+			<ol class="sa">
+				<li>軽量化アーキテクチャの設計</li>
+				<li>クライアントとの直接コミュニケーション</li>
+				<li class="c">継続的インテグレーションと継続的デリバリー</li>
+				<li>リソースの仮想化とオーケストレーション</li>
+			</ol>
+			<p class="e">11章 問題4</p>
+		</li>
+		<li><p class="q">FaaSプラットフォームに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>FaaSプラットフォームは、仮想マシンを使ってアプリケーションを実行するサービスを提供する</li>
+				<li>FaaSプラットフォームは、常にサーバを立ち上げておく必要があるため、オーバーヘッドが大きくなる</li>
+				<li>FaaSプラットフォームは、開発者がインフラストラクチャーについて考慮する必要があるマネージドサービスである</li>
+				<li class="c">Faasプラットフォームは、イベントに応じて関数を実行できるサービスで、インフラストラクチャーの管理から解放され、スケーラビリティに優れている</li>
+			</ol>
+			<p class="e">11章 問題5</p>
+		</li>
+		<li><p class="q">企業のIT基盤として、オンプレミス環境やプライベートクラウドと、パブリッククラウドを組み合わせて利用し、それぞれの特徴を活かしながら柔軟にワークロードを配置できる構成を指す言葉として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ハイブリッドクラウド</li>
+				<li>マルチクラウド</li>
+				<li>クロスクラウド</li>
+				<li>インターコネクトクラウド</li>
+			</ol>
+			<p class="e">11章 問題6</p>
+		</li>
+		<li><p class="q">ノーコード開発ツールは、どのような特徴を持つ開発ツールか。最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>コーディング知識が必要で、高度なプログラミングスキルを要求するツール</li>
+				<li>ハードウェアの設計を専門とするツール</li>
+				<li class="c">プログラミングの知識がなくてもアプリケーション開発が可能なツール</li>
+				<li>データ分析に特化したツール</li>
+			</ol>
+			<p class="e">11章 問題7</p>
+		</li>
+		<li><p class="q">ローコード開発ツールとは何かについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">プログラミングの経験が少ない人でも視覚的なインターフェースを使ってアプリケーションを開発できるツール</li>
+				<li>プログラミングの豊富な経験を持つ人のみが使用できる、高度なコーディングが必要な開発ツール</li>
+				<li>コードを一切必要とせず、ボタンを押すだけで自動的にアプリケーションが生成されるツール</li>
+				<li>特定の言語でのコーディングを完全に自動化するため、デベロッパーの関与が不要なツール</li>
+			</ol>
+			<p class="e">11章 問題8</p>
+		</li>
+		<li><p class="q">分散型クラウドの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>分散型クラウドは、データを一か所に集中的に保存し、処理を行うクラウドサービスである</li>
+				<li class="c">分散型クラウドは、複数の独立したサーバーにデータを分散して保存し、処理を行うクラウドサービスである</li>
+				<li>分散型クラウドは、パブリッククラウド内での限定利用を目的とし、専用のハードウェアで動作する</li>
+				<li>分散型クラウドは、クラウドサービスプロバイダーのデータセンター内でのみ運用されるプライベートクラウドである</li>
+			</ol>
+			<p class="e">11章 問題9</p>
+		</li>
+		<li><p class="q">ソフトウェア開発において、コードの継続的な統合（CI）からデプロイメント（CD）までを自動化するためのツールについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Slack</li>
+				<li>Docker Desktop</li>
+				<li>Visual Studio Code</li>
+				<li class="c">Jenkins</li>
+			</ol>
+			<p class="e">11章 問題10</p>
+		</li>
+		<li><p class="q">サーバーレス・アーキテクチャの説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">サーバーレス・アーキテクチャは、アプリケーションの実行において物理的なサーバを必要とせず、バックエンドサービスを自動的にスケールさせるクラウドコンピューティングモデルである</li>
+				<li>サーバーレス・アーキテクチャは、専用の物理サーバを使ってアプリケーションをホスティングし、自動スケーリングを行わないモデルである</li>
+				<li>サーバーレス・アーキテクチャは、物理データセンターにおいて専用サーバを使用し、全てのサービスを手動で管理する必要があるモデルである</li>
+				<li>サーバーレス・アーキテクチャは、クラウドプロバイダが提供する専用のハードウェアを使って、アプリケーションをホストするモデルである</li>
+			</ol>
+			<p class="e">11章 問題11</p>
+		</li>
+		<li><p class="q">コンテナイメージの共有・管理を行うことができる、Dockerが提供している代表的なコンテナレジストリサービスとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Docker Desktop</li>
+				<li class="c">DockerHub</li>
+				<li>Docker Engine</li>
+				<li>Docker Compose</li>
+			</ol>
+			<p class="e">11章 問題12</p>
+		</li>
+		<li><p class="q">アジャイル開発の特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>アジャイル開発は、厳密な計画に基づき、リリース前にすべての要件を詳細に決定する手法です</li>
+				<li class="c">アジャイル開発は、短いスプリントと呼ばれるイテレーションを重ねながら、柔軟に対応し、頻繁にフィードバックを取り入れる手法です</li>
+				<li>アジャイル開発は、プロトタイプを１回作成することで、プロジェクト全体の流れを決める手法です</li>
+				<li>アジャイル開発は、プロジェクトの開始時点ですべての設計と実装を完了させることを目指す手法です</li>
+			</ol>
+			<p class="e">11章 問題13</p>
+		</li>
+		<li><p class="q">コンテナ化されたアプリケーションのデプロイ、スケーリング、および管理を自動化するためのオープンソースのコンテナオーケストレーションプラットフォームとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Docker Swarm</li>
+				<li>Apache Mesos</li>
+				<li class="c">Kubernetes</li>
+				<li>OpenShift</li>
+			</ol>
+			<p class="e">11章 問題14</p>
+		</li>
+		<li><p class="q">クラウドコンピューティングの進化系として注目されている技術で、地理的に分散した複数の場所にクラウドインフラストラクチャを配置し、単一の管理システムで制御・運用する形態のことを指す、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>エッジコンピューティング</li>
+				<li>フォグコンピューティング</li>
+				<li>ハイブリッドクラウド</li>
+				<li class="c">分散型クラウド</li>
+			</ol>
+			<p class="e">11章 問題15</p>
+		</li>
+		<li><p class="q">次の記述のうち、「オンプレクラウド」に最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">オンプレクラウドは、企業のデータセンター内でクラウドシステムを運用し、クラウドの利便性とオンプレミスの管理性を組み合わせたものである</li>
+				<li>オンプレクラウドは、全てのデータとアプリケーションをパブリッククラウドに移行することを指す</li>
+				<li>オンプレクラウドとは、主に個人向けに提供されるもので、パブリッククラウドにアクセスするためのポータルサイトを指す</li>
+				<li>オンプレクラウドは、完全にオンデマンドで利用できるリソースを提供するパブリッククラウドプロバイダーのサービスを指す</li>
+			</ol>
+			<p class="e">11章 問題16</p>
+		</li>
+		<li><p class="q">コンピュータシステムの仮想化技術において、ホストOSのカーネルを共有しながら、アプリケーションの実行環境を分離・独立させ、軽量で高速な起動が可能な技術として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">コンテナ型仮想化</li>
+				<li>ハイパーバイザー型仮想化</li>
+				<li>エミュレーション型仮想化</li>
+				<li>ホスト型仮想化</li>
+			</ol>
+			<p class="e">11章 問題17</p>
+		</li>
+		<li><p class="q">AIペアプログラミング機能「GitHub Copilot」の記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>GitHub Copilotは、リポジトリのバージョン管理を行う機能であり、コードの履歴を簡単に管理できる</li>
+				<li>GitHub Copilotは、プロジェクトの進捗を可視化するためのツールであり、グラフやチャートを作成することができる</li>
+				<li class="c">GitHub Copilotは、AIによるコード補完を提供する機能であり、プログラミングを支援するために提案を行う</li>
+				<li>GitHub Copilotは、チーム間のコミュニケーションを円滑にするためのチャットツールである</li>
+			</ol>
+			<p class="e">11章 問題18</p>
+		</li>
+		<li><p class="q">DockerHubの記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>DockerHubは、Dockerコンテナを作成するための専用の環境を提供するツールである</li>
+				<li>DockerHubは、Dockerの公式ウェブサイトであり、Dockerのインストールガイドのみを提供するサイトである</li>
+				<li>DockerHubは、Dockerコンテナを実行するためのクラウド型のホスティングサービスである</li>
+				<li class="c">DockerHubは、Dockerイメージを保存・共有するためのオンラインリポジトリである</li>
+			</ol>
+			<p class="e">11章 問題19</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			【A】は、ソフトウェア開発におけるプログラミングの知識が少ない人でも、簡単にアプリケーションを作成できるようにするためのプラットフォームです。視覚的なインターフェースによって開発を行い、迅速なプロトタイピングを可能にします。この手法は、業務の効率化やコストの削減に寄与します。</p>
+			<ol class="sa">
+				<li class="c">ローコード開発ツール</li>
+				<li>データベース管理システム</li>
+				<li>クラウドストレージサービス</li>
+				<li>セキュリティソフトウェア</li>
+			</ol>
+			<p class="e">11章 問題20</p>
+		</li>
+		<li><p class="q">クラウドサービスの提供形態の一つで、アプリケーションを実行するためのプラットフォーム（実行環境）をインターネットを通じて提供するサービスのことを指す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">PaaSプラットフォーム</li>
+				<li>SaaSプラットフォーム</li>
+				<li>IaaSプラットフォーム</li>
+				<li>DaaSプラットフォーム</li>
+			</ol>
+			<p class="e">11章 問題21</p>
+		</li>
+		<li><p class="q">ソフトウェア開発において、変化する要求に柔軟に対応し、小さな開発単位を繰り返しながら、顧客と密接なコミュニケーションをとりつつ進めていく開発手法として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ウォーターフォール開発</li>
+				<li>スパイラル開発</li>
+				<li class="c">アジャイル開発</li>
+				<li>プロトタイプ開発</li>
+			</ol>
+			<p class="e">11章 問題22</p>
+		</li>
+		<li><p class="q">アジャイル開発手法の一つで、開発チームが小規模な機能を短い期間で繰り返し開発し、継続的に製品を改善していく手法がある。スプリントと呼ばれる短期間の開発サイクルを採用し、デイリースクラムやスプリントレビューなどの特徴的なイベントを持つ開発手法として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ウォーターフォール</li>
+				<li>V字モデル</li>
+				<li class="c">スクラム（SCRUM）</li>
+				<li>XP（エクストリームプログラミング）</li>
+			</ol>
+			<p class="e">11章 問題23</p>
+		</li>
+		<li><p class="q">Kubernetesの説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">Kubernetesは、コンテナ化されたアプリケーションの自動デプロイ、スケーリング、管理を行うためのオープンソースプラットフォームである</li>
+				<li>Kubernetesは、仮想マシンの自動デプロイ、スケーリング、管理を行うためのオープンソースプラットフォームである</li>
+				<li>Kubernetesは、クラウドストレージの容量を自動的に管理するためのオープンソースプラットフォームである</li>
+				<li>Kubernetesは、ネットワークトラフィックを最適化するためのオープンソースプラットフォームである</li>
+			</ol>
+			<p class="e">11章 問題24</p>
+		</li>
+		<li><p class="q">OSS（オープンソース・ソフトウェア）のメリットとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>OSSは有料であるため、利用する際にライセンス料が発生する</li>
+				<li>OSSは特定のベンダーがすべての開発を行うため、バグ修正が迅速に行われる</li>
+				<li class="c">OSSはソースコードが公開されており、ユーザーが自由に改良や再配布ができる</li>
+				<li>OSSは主に商業利用には適さないため、非営利団体に限り使用される</li>
+			</ol>
+			<p class="e">11章 問題25</p>
+		</li>
+		<li><p class="q">プログラミング開発において、AIを活用したコード補完・生成支援ツールとして注目されている。Visual Studio Code等のエディタと連携し、OpenAIの言語モデルを活用してコードの提案や自動生成を行う、Microsoftが提供するAIペアプログラミング支援ツールとして最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Amazon CodeWhisperer</li>
+				<li class="c">GitHub Copilot</li>
+				<li>TabNice</li>
+				<li>INtelliCode</li>
+			</ol>
+			<p class="e">11章 問題26</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+	<li><h2>12.サイバーセキュリティとネットワーク</h2>
+	<div>
+	<ol>
+		<li><p class="q">LPWA（Low Power Wide Area）に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">LPWAは、低消費電力で広範囲をカバーする無線通信技術であり、主にIoTデバイスの接続に用いられる</li>
+				<li>LPWAは、高速データ通信が可能な技術であり、主に動画ストリーミングに適している</li>
+				<li>LPWAは、短距離通信に特化した技術であり、狭い範囲でしか使用できない</li>
+				<li>LPWAは、高消費電力で広範囲をカバーする技術であり、主に工場内の通信に特化している</li>
+			</ol>
+			<p class="e">12章 問題1</p>
+		</li>
+		<li><p class="q">情報セキュリティに関する説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>情報セキュリティは、物理的なセキュリティに焦点を当てるだけで、ネットワークやデータの保護は含まれない</li>
+				<li class="c">情報セキュリティは、情報の機密性、完全性、および可用性を保護することを目的とする</li>
+				<li>情報セキュリティは、個人のプライバシーを保護するための法律である</li>
+				<li>情報セキュリティは、情報を保存する場所を指定する技術である</li>
+			</ol>
+			<p class="e">12章 問題2</p>
+		</li>
+		<li><p class="q">サイバー攻撃の一種として、特定のシステムやネットワークに大量のアクセスやデータを集中させることで、システムのリソースを葛藤させてサービスを利用不能にする攻撃手法について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>マルウェア感染</li>
+				<li class="c">DoS攻撃とDDoS攻撃</li>
+				<li>SQLインジェクション</li>
+				<li>フィッシング攻撃</li>
+			</ol>
+			<p class="e">12章 問題3</p>
+		</li>
+		<li><p class="q">コンピュータセキュリティ対策において、従来型のアンチウイルスソフトでは検知が難しい高度な脅威に対応するため、エンドポイントでの不審な振る舞いを検知・対応する新しいセキュリティソリューションについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">EDR（Endpoint Detection and Response）</li>
+				<li>SIEM（Security Infomation and Event Management）</li>
+				<li>Firewall</li>
+				<li>WAF（Web Application Firewall）</li>
+			</ol>
+			<p class="e">12章 問題4</p>
+		</li>
+		<li><p class="q">2017年に世界中で大きな被害をもたらしたランサムウェアの一つで、感染すると暗号化されたファイルの複合と引き換えに身代金を要求し、特に医療機関などに大きな被害を与えた不正プログラムとして最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Petya</li>
+				<li>Ryuk</li>
+				<li class="c">WannaCry</li>
+				<li>Locky</li>
+			</ol>
+			<p class="e">12章 問題5</p>
+		</li>
+		<li><p class="q">5G通信の機能として、超高速・大容量通信、超低遅延通信、多数同時接続という３つの特徴があるが、これらの機能により実現可能となるユースケースの組み合わせとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">4K/8K動画のストリーミング、自動運転車の遠隔制御、工場内のIoTセンサー大量接続</li>
+				<li>SNSでの写真共有、テレビ電話、スマートフォンでのゲーム</li>
+				<li>メール送受信、オンラインショッピング、音楽ストリーミング</li>
+				<li>テキストチャット、天気予報の確認、カレンダー管理</li>
+			</ol>
+			<p class="e">12章 問題6</p>
+		</li>
+		<li><p class="q">以下の中から、ワナクライ（WannaCry）ウィルスに関する最も適切な選択肢を選べ。<br>
+			ワナクライは、2017年に世界中で感染が広がったランサムウェアの一種で、【Ａ】の脆弱性を利用して感染を拡大しました。</p>
+			<ol class="sa">
+				<li>スマートフォンのOS</li>
+				<li>ネットワークのプロトコル</li>
+				<li class="c">Windowsのセキュリティ</li>
+				<li>ウェブブラウザのプラグイン</li>
+			</ol>
+			<p class="e">12章 問題7</p>
+		</li>
+		<li><p class="q">量子暗号化に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">量子暗号化は、量子力学の原理を利用して、情報を盗聴されずに安全に通信するための方法である</li>
+				<li>量子暗号化は、通常の計算機で効率的に解読可能な暗号方式である</li>
+				<li>量子暗号化は、情報を完全に消去するための技術である</li>
+				<li>量子暗号化は、データ圧縮を目的とした技術である</li>
+			</ol>
+			<p class="e">12章 問題8</p>
+		</li>
+		<li><p class="q">遠隔地にいる人々に、まるでその場にいるかのような臨場感を提供する通信技術について、最も適切な選択肢を選べ。<br>
+			この技術は、高精細な映像処理技術と音響技術を組み合わせ、スポーツ観戦やライブイベントなどで、リアルタイムに立体的な映像と音響を再現することができます。</p>
+			<ol class="sa">
+				<li>メタバース</li>
+				<li class="c">超高臨場感通信技術「Kirari!」</li>
+				<li>バーチャルリアリティ（VR）</li>
+				<li>ホログラフィー</li>
+			</ol>
+			<p class="e">12章 問題9</p>
+		</li>
+		<li><p class="q">Webサイトにおいて、ページ全体を再読み込みすることなく、必要な部分のみをサーバーと非同期通信して更新する技術として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">Ajax（アジャックス）</li>
+				<li>HTML5</li>
+				<li>Apache</li>
+				<li>jQuery</li>
+			</ol>
+			<p class="e">12章 問題10</p>
+		</li>
+		<li><p class="q">ディープフェイクに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ディープフェイクは、AI技術を用いて人物の顔や声を合成し、映像や音声を改変・生成する技術である</li>
+				<li>ディープフェイクは、データ分析を行い、ビジネスの予測や分析を支援するツールである</li>
+				<li>ディープフェイクは、コンピュータネットワークの脆弱性を解析するためのサイバーセキュリティ技術である</li>
+				<li>ディープフェイクは、大量のテキストデータを用いて自然言語処理を行う技術である</li>
+			</ol>
+			<p class="e">12章 問題11</p>
+		</li>
+		<li><p class="q">Ajax（アジャックス）の説明として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Ajaxは、サーバーサイドでのデータベース管理を効率化する技術である</li>
+				<li class="c">Ajaxは、ウェブページをリロードせずに非同期でデータを送受信し、ユーザー体験を向上させる技術である</li>
+				<li>Ajaxは、インターネットの帯域幅を増加させるためのプロトコルである</li>
+				<li>Ajaxは、ブラウザとサーバー間の通信をセキュアにするための暗号化技術である</li>
+			</ol>
+			<p class="e">12章 問題12</p>
+		</li>
+		<li><p class="q">次世代のモバイルネットワーク技術として注目されている5Gネットワークに関して、最も適切な選択肢を選べ。<br>
+			5Gネットワークの特徴として、主に期待されるものはどれか。</p>
+			<ol class="sa">
+				<li class="c">高速通信と低遅延</li>
+				<li>衛星通信の強化</li>
+				<li>確率的データ解析</li>
+				<li>電力消費の増加</li>
+			</ol>
+			<p class="e">12章 問題13</p>
+		</li>
+		<li><p class="q">セキュアプロトコルは、インターネット上でのデータ通信を安全に行うために使用される技術である。以下の選択肢の中で、セキュアプロトコルに該当するものを選べ。</p>
+			<ol class="sa">
+				<li>SMTP</li>
+				<li>FTP</li>
+				<li class="c">HTTPS</li>
+				<li>DHCP</li>
+			</ol>
+			<p class="e">12章 問題14</p>
+		</li>
+		<li><p class="q">DoS攻撃とDDoS攻撃に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>DoS攻撃は複数のマシンから同時に行われる攻撃で、DDoS攻撃は単一のマシンからの攻撃です</li>
+				<li class="c">DoS攻撃は単一マシンからの攻撃で、DDoS攻撃は複数のマシンから同時に行われる攻撃です</li>
+				<li>DoS攻撃とDDoS攻撃はどちらも単一のマシンから行われる攻撃で、その振る舞いは同一です</li>
+				<li>DoS攻撃とDDoS攻撃はネットワークを無害化するための防御手段です</li>
+			</ol>
+			<p class="e">12章 問題15</p>
+		</li>
+		<li><p class="q">Web3.0の特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">Web3.0は、非中央集権的なインターネットの形態であり、ユーザーが自身のデータを制御し、ブロックチェーン技術を活用することでプライバシーとセキュリティを向上させることができる</li>
+				<li>Web3.0は、中央集権的なインターネットの形態であり、ユーザーのデータは大企業が全て制御することが前提である</li>
+				<li>Web3.0は、主にスマートフォンのアプリケーションに限定されており、デスクトップの使用は重視されない形態である</li>
+				<li>Web3.0は、次世代のWebブラウザ技術に限定されており、インターネット全体の構造には影響を与えないものである</li>
+			</ol>
+			<p class="e">12章 問題16</p>
+		</li>
+		<li><p class="q">5Gネットワークの特徴として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>5Gネットワークは、従来の4Gネットワークと比べて通信速度が低下するが、多くのデバイスを同時に接続できる技術である</li>
+				<li>5Gネットワークは、単にデータの転送速度を大幅に増大させる技術で、他の特徴はない</li>
+				<li class="c">5Gネットワークは、超高速の通信速度、低遅延、大容量接続などの特徴を持ち、IoTデバイスの接続にも適している</li>
+				<li>5Gネットワークは、4Gネットワークと同等の通信速度を提供し、主に音声通話の品質を向上させることを目指している</li>
+			</ol>
+			<p class="e">12章 問題17</p>
+		</li>
+		<li><p class="q">パソコンやタブレットなどのデバイスのマザーボードに搭載され、暗号化キーの生成や保存、デバイス認証などのセキュリティ機能を専門的に担う半導体チップについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>NIC</li>
+				<li>CPU</li>
+				<li class="c">セキュリティーチップ</li>
+				<li>SSD</li>
+			</ol>
+			<p class="e">12章 問題18</p>
+		</li>
+		<li><p class="q">トロイの木馬について、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>トロイの木馬は、システムの速度を向上させるためのソフトウェアである</li>
+				<li>トロイの木馬は、データを暗号化してランサムウェア攻撃を行うプログラムである</li>
+				<li>トロイの木馬は、ネットワークのトラフィックを監視するためのツールである</li>
+				<li class="c">トロイの木馬は、見かけ上は無害に見えるが、内部に悪意のある機能を含むプログラムである</li>
+			</ol>
+			<p class="e">12章 問題19</p>
+		</li>
+		<li><p class="q">ランサムウェアに関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">ランサムウェアは、ユーザーのファイルを暗号化し、復号するための身代金を要求する悪意のあるソフトウェアである</li>
+				<li>ランサムウェアは、ユーザーの個人情報を不正にコピーし、他の悪意のある組織に販売するソフトウェアである</li>
+				<li>ランサムウェアは、コンピュータのハードウェアを物理的に破壊することを目的としたウィルスである</li>
+				<li>ランサムウェアは、オンラインでの詐欺行為を防止するためのセキュリティソフトウェアである</li>
+			</ol>
+			<p class="e">12章 問題20</p>
+		</li>
+		<li><p class="q">5G規格と5G拡張規格に関する記述として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>5G規格は、主に音声通信の品質向上を目的としており、5G拡張規格はこれにデータ通信に拡張したものである</li>
+				<li>5G規格は、主に都市部での使用を想定しており、5G拡張規格は農村部での使用を特化したものである</li>
+				<li class="c">5G規格は、高速で低遅延なデータ通信を実現するために設計されており、5G拡張規格はこれをさらに強化し、さらに多様なユースケースに対応可能とする規格である</li>
+				<li>5G規格および5G拡張規格は、どちらも基本的に現在の4G LTEと同じ速度を提供するものであり、主な違いは使われている周波数だけである</li>
+			</ol>
+			<p class="e">12章 問題21</p>
+		</li>
+		<li><p class="q">Webブラウザ上で動作するプログラミング言語として広く使用され、HTMLと組み合わせることで動的なWebページの作成を可能にする言語として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>Python</li>
+				<li class="c">JavaScript</li>
+				<li>Java</li>
+				<li>PHP</li>
+			</ol>
+			<p class="e">12章 問題22</p>
+		</li>
+		<li><p class="q">IoTデバイスから無線通信を使った通信方式について、以下の中から最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>USB</li>
+				<li>イーサネット</li>
+				<li>シリアル通信</li>
+				<li class="c">LPWA（Low Power Wide Area）</li>
+			</ol>
+			<p class="e">12章 問題23</p>
+		</li>
+		<li><p class="q">IoTデバイスを使用する際のセキュリティ対策として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>IoTデバイスは常に最新のファームウェアにアップデートする必要はない</li>
+				<li>IoTデバイスの初期パスワードをそのまま使用することが推奨される</li>
+				<li>セキュリティ対策はネットワーク全体には不要で、個々のIoTデバイスのみを保護すれば十分である</li>
+				<li class="c">IoTデバイスのセキュリティを強化するために、デフォルトのパスワードを変更し、最新のファームウェアにアップデートする</li>
+			</ol>
+			<p class="e">12章 問題24</p>
+		</li>
+		<li><p class="q">以下の技術の中で、ネットワーク機能の仮想化を目的とし、物理的なネットワーク機器に依存せずに機能を提供する技術として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>SDN（Software-Defined Networking）</li>
+				<li>IaaS（Infrastructure as a Service）</li>
+				<li class="c">NFV（Network Function Virtualization）</li>
+				<li>Paas（Platform as a Service）</li>
+			</ol>
+			<p class="e">12章 問題25</p>
+		</li>
+		<li><p class="q">以下の文中の【A】に最も当てはまる言葉を選べ。<br>
+			Web3.0とは、【A】の概念に基づいた新しいインターネットの形態で、情報やデータの所有権が個人に戻り、中央集約的な管理が排除される仕組みです。これにより、プライバシーの保護や透明性の向上、個人データの自己管理が可能になることが期待されています。</p>
+			<ol class="sa">
+				<li>クラウドコンピューティング</li>
+				<li class="c">非中央集権Web</li>
+				<li>ソーシャルメディア</li>
+				<li>バーチャルリアリティー</li>
+			</ol>
+			<p class="e">12章 問題26</p>
+		</li>
+		<li><p class="q">マルウェア対策において重要な要素として最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ファイアウォールの設定</li>
+				<li>データ暗号化技術</li>
+				<li>パスワードの複雑さ</li>
+				<li class="c">定期的なウィルススキャンとソフトウェアの更新</li>
+			</ol>
+			<p class="e">12章 問題27</p>
+		</li>
+		<li><p class="q">AIシステムを安全に運用する上で、データやモデルの保護、不正利用の防止、プライバシーの確保など、様々な観点からの対策が必要とされている。AIシステムのセキュリティに関する以下の記述のうち、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>AIシステムのセキュリティは、システムの稼働後に検討すれば十分である</li>
+				<li>AIモデルの学習データは公開することで、より安全な運用が可能となる</li>
+				<li class="c">AIのセキュリティには、データの保護、モデルの改ざん防止、プライバシー保護など、複数の観点からの総合的な対策が必要である</li>
+				<li>AIシステムは自己学習能力があるため、セキュリティ対策は不要である</li>
+			</ol>
+			<p class="e">12章 問題28</p>
+		</li>
+		<li><p class="q">EDR情報セキュリティについて、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>EDRは、ファイアウォールの一種であり、ネットワーク通信をリアルタイムで監視し、外部からの攻撃を防ぐための技術である</li>
+				<li class="c">EDRは、エンドポイントデバイス上で動作し、リアルタイムで脅威を検出し、応答・復旧するための情報セキュリティ技術である</li>
+				<li>EDRは、データセンター内でのみ動作し、サーバの脆弱性を専門にチェックするための技術である</li>
+				<li>EDRは、クラウドサービスに特化したセキュリティ技術で、データの暗号化を中心に行う</li>
+			</ol>
+			<p class="e">12章 問題29</p>
+		</li>
+		<li><p class="q">組織内で発生した情報セキュリティインシデントに対して、発生の予防、検知、初期対応、復旧までの一連のセキュリティ対策を担う専門チームとして、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li class="c">CSIRT（Computer Security Incident Response Team）</li>
+				<li>SOC（Security Operation Center）</li>
+				<li>CERT（Computer Emergency Response Team）</li>
+				<li>NOC（Network Operation Center）</li>
+			</ol>
+			<p class="e">12章 問題30</p>
+		</li>
+		<li><p class="q">コンピュータウィルスの一種で、正常なソフトウェアやプログラムを装いながら、実際には悪意のある動作を行うプログラムのことを指す用語として、最も適切な選択肢を選べ。</p>
+			<ol class="sa">
+				<li>ランサムウェア</li>
+				<li>スパイウェア</li>
+				<li class="c">トロイの木馬</li>
+				<li>ワーム</li>
+			</ol>
+			<p class="e">12章 問題31</p>
+		</li>
+		<li><p class="q">低軌道衛星通信の特徴として、最適なものを選べ。</p>
+			<ol class="sa">
+				<li class="c">低軌道衛星通信は、気球に非常に近い軌道を周回するため、遅延が少なく、高速な通信が可能である</li>
+				<li>低軌道衛星通信は、中軌道を周回し、通信範囲が広くカバーできる</li>
+				<li>低軌道衛星通信は、静止軌道を利用し、一度に広範囲をカバーできる</li>
+				<li>低軌道衛星通信は、地上ステーションが不要で、直接デバイス同士で通信する</li>
+			</ol>
+			<p class="e">12章 問題32</p>
+		</li>
+	</ol>
+	</div>
+	</li>
+</ol>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(console.warn);
+    });
+  }
+</script>
+
+</body>
+</html>
